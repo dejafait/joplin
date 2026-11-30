@@ -10,6 +10,6 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 ## Builds
 
-Current target: Android `3.7.12-rc1`, with distinct **Joplin Fork** and **Joplin Fork Preview** packages. Preview uses only demo data and standard settings. Release APKs, checksums and validation results will be published through immutable Git tags and GitHub Releases after validation. No desktop or server binaries are included at this stage.
+Current target: Android `3.7.12-rc1`, with distinct **Joplin Fork** and **Joplin Fork Preview** packages. Preview uses only demo data and standard settings. The signed Preview APK, checksum and validation results are available in [Android 3.7.12-rc1](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc1). No desktop or server binaries are included at this stage.
 
 See [upstream documentation](https://joplinapp.org/help/) for general Joplin usage.
