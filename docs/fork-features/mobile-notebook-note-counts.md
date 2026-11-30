@@ -21,4 +21,4 @@ Preview must start with the upstream welcome/demo notes and standard settings. N
 
 ## Validation
 
-Seven Jest tests pass across two suites: count loading, empty notebooks, moves, coalescing events, synchronization refresh, listener cleanup and fork callback URL handling. TypeScript compilation and ESLint on all changed TypeScript files pass. Native APK build, signing, on-device validation and screenshots remain pending: the Android SDK license has not yet been accepted and no signing credential has been created. No APK installation or release is claimed.
+Seven Jest tests pass across two suites: count loading, empty notebooks, moves, coalescing events, synchronization refresh, listener cleanup and fork callback URL handling. TypeScript compilation and ESLint on all changed TypeScript files pass. Native Preview Release compilation and packaging pass. The unsigned APK manifest confirms version 3.7.12-rc1, the isolated Preview identity and ARM64-only libraries, with the JavaScript bundle embedded. Signing, on-device validation and the two screenshots remain pending while the signing entry is reconciled. No APK installation or release is claimed.
