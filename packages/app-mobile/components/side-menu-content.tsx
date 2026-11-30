@@ -5,6 +5,7 @@ import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import Icon from './Icon';
 import Folder from '@joplin/lib/models/Folder';
+import useNotebookNoteCounts, { notebookCountSuffix } from '../utils/hooks/useNotebookNoteCounts';
 import Synchronizer, { type ProgressReport } from '@joplin/lib/Synchronizer';
 import NavService from '@joplin/lib/services/NavService';
 import { _ } from '@joplin/lib/locale';
@@ -158,6 +159,7 @@ type Styles = ReturnType<typeof useStyles>;
 
 type FolderEventHandler = (folder: FolderEntity)=> void;
 interface FolderItemProps {
+	noteCount?: number;
 	themeId: number;
 	hasChildren: boolean;
 	collapsed: boolean;
@@ -270,7 +272,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 	// To allow screen reader users to determine whether a notebook is a subnotebook or not,
 	// depth is specified with an accessibilityLabel:
 	const folderDepthDescription = props.depth > 0 ? _('(level %d)', props.depth) : '';
-	const accessibilityLabel = `${folderTitle}  ${folderDepthDescription}`.trim();
+	const accessibilityLabel = `${folderTitle}${notebookCountSuffix(props.noteCount)}  ${folderDepthDescription}`.trim();
 	const isConflictFolder = props.folder.id === Folder.conflictFolderId();
 	const textStyle = useMemo(() => {
 		const result: TextStyle[] = [baseStyles.folderButtonText];
@@ -303,6 +305,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 					>
 						{folderTitle}
 					</Text>
+					<Text style={[textStyle, { flex: 0, paddingLeft: 4 }]} accessible={false}>{notebookCountSuffix(props.noteCount)}</Text>
 				</View>
 			</TouchableRipple>
 			{iconWrapper}
@@ -311,6 +314,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 };
 
 const SideMenuContentComponent = (props: Props) => {
+	const noteCounts = useNotebookNoteCounts();
 	const alwaysShowFolderIcons = useMemo(() => Folder.shouldShowFolderIcons(props.folders), [props.folders]);
 	const styles_ = useStyles(props.themeId);
 
@@ -580,6 +584,7 @@ const SideMenuContentComponent = (props: Props) => {
 			selected={isFolderSelected(folder, { selectedFolderIds: props.selectedFolderIds, notesParentType: props.notesParentType })}
 			styles={styles_}
 			folder={folder}
+			noteCount={noteCounts && folder.id !== getTrashFolderId() && folder.id !== Folder.conflictFolderId() ? noteCounts[folder.id] ?? 0 : undefined}
 			alwaysShowFolderIcons={alwaysShowFolderIcons}
 			onPress={folder_press}
 			onLongPress={folder_longPress}

@@ -1076,6 +1076,8 @@ packages/app-mobile/utils/database-driver-react-native.js
 packages/app-mobile/utils/database-driver-react-native.web.js
 packages/app-mobile/utils/debounce.js
 packages/app-mobile/utils/focusView.js
+packages/app-mobile/utils/forkCallbackUrl.test.js
+packages/app-mobile/utils/forkCallbackUrl.js
 packages/app-mobile/utils/fs-driver/constants.js
 packages/app-mobile/utils/fs-driver/fs-driver-rn.js
 packages/app-mobile/utils/fs-driver/fs-driver-rn.web.js
@@ -1092,6 +1094,8 @@ packages/app-mobile/utils/hooks/useBackHandler.js
 packages/app-mobile/utils/hooks/useDebounced.js
 packages/app-mobile/utils/hooks/useIsScreenReaderEnabled.js
 packages/app-mobile/utils/hooks/useKeyboardState.js
+packages/app-mobile/utils/hooks/useNotebookNoteCounts.test.js
+packages/app-mobile/utils/hooks/useNotebookNoteCounts.js
 packages/app-mobile/utils/hooks/useOnLongPressProps.js
 packages/app-mobile/utils/hooks/useReduceMotionEnabled.js
 packages/app-mobile/utils/hooks/useSafeAreaPadding.js

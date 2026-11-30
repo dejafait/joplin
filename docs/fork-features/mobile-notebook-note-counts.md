@@ -1,0 +1,22 @@
+<!-- cspell:ignore dejafait -->
+# Mobile: notebook note counts
+
+[Back to the fork](../../README.md)
+
+## Purpose and behavior
+
+Show each notebook's direct note total as `Notebook (12)` in the mobile notebook sidebar and in the selected notebook's notes-list header. Empty notebooks show `(0)`. Notes and to-do notes are included, including completed to-dos; trashed notes and conflict copies are excluded. Subnotebooks have their own counts and are not added to their parent. Notebook titles stored in the database are never changed. Search, tag, configuration and note-editor headers retain their original behavior.
+
+## Activation
+
+Always enabled in this fork, with no additional configuration. It uses the existing grouped local database count; no server changes or schema migrations are required. Changes are refreshed after note/folder item events and synchronization, with a short coalescing delay. The count is the local notebook total, not the filtered or paginated visible list size.
+
+## Build identities
+
+Android upstream base: `android-v3.7.12`, commit `dcfdc8f5c72fccfa515c917c1dd3ccbbe1fc5039`. Fork version: `3.7.12-rc1`, Android versionCode `209782101`. Gradle flavors: `fork` → `org.dejafait.joplin.fork`; `preview` → `org.dejafait.joplin.fork.preview`. The original icons and native code namespace are preserved. Fork-specific deep-link schemes avoid registering for the official application's links.
+
+Preview must start with the upstream welcome/demo notes and standard settings. Never import real notes or production synchronization credentials. Initial device scope: the test tablet only, Preview first. Installation is by explicit ADB operation, not an automatic updater.
+
+## Validation
+
+Seven Jest tests pass across two suites: count loading, empty notebooks, moves, coalescing events, synchronization refresh, listener cleanup and fork callback URL handling. TypeScript compilation and ESLint on all changed TypeScript files pass. Native APK build, signing, on-device validation and screenshots remain pending: the Android SDK license has not yet been accepted and no signing credential has been created. No APK installation or release is claimed.

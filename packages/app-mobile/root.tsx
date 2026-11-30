@@ -70,6 +70,7 @@ const SyncTargetAmazonS3 = require('@joplin/lib/SyncTargetAmazonS3.js');
 import SyncTargetJoplinServerSAML from '@joplin/lib/SyncTargetJoplinServerSAML';
 import BiometricPopup from './components/biometrics/BiometricPopup';
 import { isCallbackUrl, parseCallbackUrl, CallbackUrlCommand } from '@joplin/lib/callbackUrlUtils';
+import normalizeForkCallbackUrl from './utils/forkCallbackUrl';
 import JoplinCloudLoginScreen from './components/screens/JoplinCloudLoginScreen';
 
 import SyncTargetNone from '@joplin/lib/SyncTargetNone';
@@ -360,6 +361,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 		};
 
 		this.handleOpenURL_ = (event: { url: string }) => {
+			event = { ...event, url: normalizeForkCallbackUrl(event.url) };
 			// logger.info('Sharing: handleOpenURL_: start');
 
 			// If this is called while biometrics haven't been done yet, we can
@@ -461,7 +463,8 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 			//
 			// We only save the URL here since we want to show the content only
 			// after biometrics check is passed or known disabled.
-			const url = await Linking.getInitialURL();
+			const initialUrl = await Linking.getInitialURL();
+			const url = initialUrl ? normalizeForkCallbackUrl(initialUrl) : initialUrl;
 			if (url && isCallbackUrl(url)) {
 				logger.info('received initial callback url: ', url);
 				this.callbackUrl = url;
