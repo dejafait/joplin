@@ -5,7 +5,7 @@
 
 ## Purpose and behavior
 
-Show each notebook's direct note total as `Notebook (12)` in the mobile notebook sidebar and in the selected notebook's notes-list header. Empty notebooks show `(0)`. Notes and to-do notes are included, including completed to-dos; trashed notes and conflict copies are excluded. Subnotebooks have their own counts and are not added to their parent. Notebook titles stored in the database are never changed. Search, tag, configuration and note-editor headers retain their original behavior.
+Show each notebook's direct note total immediately after its name, with one space, as `Notebook (12)` in the mobile notebook sidebar and in the selected notebook's notes-list header. Empty notebooks show `(0)`. Notes and to-do notes are included, including completed to-dos; trashed notes and conflict copies are excluded. Subnotebooks have their own counts and are not added to their parent. Notebook titles stored in the database are never changed. Search, tag, configuration and note-editor headers retain their original behavior.
 
 ## Activation
 
@@ -13,7 +13,7 @@ Always enabled in this fork, with no additional configuration. It uses the exist
 
 ## Build identities
 
-Android upstream base: `android-v3.7.12`, commit `dcfdc8f5c72fccfa515c917c1dd3ccbbe1fc5039`. Fork version: `3.7.12-rc1`, Android versionCode `209782101`. Gradle flavors: `fork` → `net.cozic.joplin.fork`; `preview` → `net.cozic.joplin.fork.preview`. The original icons and native code namespace are preserved. Fork-specific deep-link schemes avoid registering for the official application's links.
+Android upstream base: `android-v3.7.12`, commit `dcfdc8f5c72fccfa515c917c1dd3ccbbe1fc5039`. Fork version: `3.7.12-rc2`, Android versionCode `209782102`. Gradle flavors: `fork` → `net.cozic.joplin.fork`; `preview` → `net.cozic.joplin.fork.preview`. The original icons and native code namespace are preserved. Fork-specific deep-link schemes avoid registering for the official application's links.
 
 Preview must start with the upstream welcome/demo notes and standard settings. Never import real notes or production synchronization credentials. Initial device scope: the test tablet only, Preview first. Installation is by explicit ADB operation, not an automatic updater.
 
