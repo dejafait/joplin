@@ -21,4 +21,16 @@ Preview must start with the upstream welcome/demo notes and standard settings. N
 
 ## Validation
 
-Seven Jest tests pass across two suites: count loading, empty notebooks, moves, coalescing events, synchronization refresh, listener cleanup and fork callback URL handling. TypeScript compilation and ESLint on all changed TypeScript files pass. Native Preview Release compilation and packaging pass. The unsigned APK manifest confirms version 3.7.12-rc1, the isolated Preview identity and ARM64-only libraries, with the JavaScript bundle embedded. Signing, on-device validation and the two screenshots remain pending while the signing entry is reconciled. No APK installation or release is claimed.
+Seven Jest tests pass across two suites: count loading, empty notebooks, moves, coalescing events, synchronization refresh, listener cleanup and fork callback URL handling. TypeScript compilation and ESLint on all changed TypeScript files pass. Native Preview Release compilation and packaging pass. The unsigned APK manifest confirms version 3.7.12-rc1, the isolated Preview identity and ARM64-only libraries, with the JavaScript bundle embedded. The Preview APK signature is verified, and installation on an Android 11 test tablet succeeds. Both counters show (5) for the five default welcome notes. No production synchronization account or real notes were imported. The original home screen and rotation were restored after validation. A public binary release is not yet claimed.
+
+## Screenshots
+
+These are unmodified screenshots of the actual Android Preview, using only the upstream welcome/demo data and standard settings.
+
+### Notebook sidebar
+
+![Notebook sidebar showing Welcome! (5)](images/mobile-notebook-note-counts/notebooks-sidebar.png)
+
+### Selected notebook header
+
+![Selected notebook notes-list header showing the count (5)](images/mobile-notebook-note-counts/notes-header.png)
