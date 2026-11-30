@@ -5,8 +5,8 @@
       "upstreamCommit": "dcfdc8f5c72fccfa515c917c1dd3ccbbe1fc5039",
       "version": "3.7.12-rc1",
       "featureBranch": "feature/mobile-notebook-note-counts",
-      "previewPackage": "org.dejafait.joplin.fork.preview",
-      "forkPackage": "org.dejafait.joplin.fork"
+      "previewPackage": "net.cozic.joplin.fork.preview",
+      "forkPackage": "net.cozic.joplin.fork"
     },
     "desktop": {
       "status": "not-started"
