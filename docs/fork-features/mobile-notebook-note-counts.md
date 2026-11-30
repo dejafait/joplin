@@ -19,11 +19,17 @@ Preview must start with the upstream welcome/demo notes and standard settings. N
 
 [Internal pull request](https://github.com/dejafait/joplin/pull/1)
 
-## Validation
+## RC2 validation in progress
+
+The inline layout compiles successfully: seven Jest tests, TypeScript, ESLint and the native ARM64 Release build pass. Its unsigned APK manifest confirms 3.7.12-rc2 / 209782102 and the isolated Preview identity. Signing, device validation and refreshed screenshots are pending verified access to the existing signing credential. No RC2 APK has been published or installed yet.
+
+## RC1 validation
 
 Seven Jest tests pass across two suites: count loading, empty notebooks, moves, coalescing events, synchronization refresh, listener cleanup and fork callback URL handling. TypeScript compilation and ESLint on all changed TypeScript files pass. Native Preview Release compilation and packaging pass. The unsigned APK manifest confirms version 3.7.12-rc1, the isolated Preview identity and ARM64-only libraries, with the JavaScript bundle embedded. The Preview APK signature is verified, and installation on an Android 11 test tablet succeeds. Both counters show (5) for the five default welcome notes. No production synchronization account or real notes were imported. The original home screen and rotation were restored after validation. The signed ARM64 Preview APK and SHA-256 are available in [Android 3.7.12-rc1](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc1).
 
-## Screenshots
+## RC1 screenshots
+
+These historical RC1 images do not demonstrate the inline RC2 layout. They will be replaced after RC2 device validation.
 
 These are unmodified screenshots of the actual Android Preview, using only the upstream welcome/demo data and standard settings.
 
