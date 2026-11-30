@@ -2,7 +2,7 @@
 
 Personal modifications to [Joplin](https://github.com/laurent22/joplin), retaining upstream credits and applicable licenses. This fork currently targets Android. Desktop is planned next; server modifications await license clarification.
 
-Each feature has its own branch and internal pull request. `main` is the chosen upstream Android stable base; `release` will point to the integrated feature stack. Upstream pull requests are separate and optional. Platform-scoped feature branches use `feature/mobile-...`, `feature/desktop-...`, or `feature/server-...`.
+Each feature has its own branch and internal pull request. `main` is the chosen upstream Android stable base; `release` points to the integrated feature stack. Upstream pull requests are separate and optional. Platform-scoped feature branches use `feature/mobile-...`, `feature/desktop-...`, or `feature/server-...`.
 
 ## Features
 
@@ -10,6 +10,6 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 ## Builds
 
-Current target: Android `3.7.12-rc2`, with distinct **Joplin Fork** and **Joplin Fork Preview** packages. Preview uses only demo data and standard settings. The signed Preview APK, checksum and validation results are available in [Android 3.7.12-rc1](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc1). No desktop or server binaries are included at this stage.
+Current target: Android `3.7.12-rc2`, with distinct **Joplin Fork** and **Joplin Fork Preview** packages. Preview uses only demo data and standard settings. The signed Preview APK, checksum and validation results are available in [Android 3.7.12-rc2](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc2). No desktop or server binaries are included at this stage.
 
 See [upstream documentation](https://joplinapp.org/help/) for general Joplin usage.
