@@ -303,9 +303,8 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 						style={textStyle}
 						accessibilityLabel={accessibilityLabel}
 					>
-						{folderTitle}
+						{folderTitle}{notebookCountSuffix(props.noteCount)}
 					</Text>
-					<Text style={[textStyle, { flex: 0, paddingLeft: 4 }]} accessible={false}>{notebookCountSuffix(props.noteCount)}</Text>
 				</View>
 			</TouchableRipple>
 			{iconWrapper}

@@ -35,9 +35,9 @@ export { MenuOption, MenuOptionStyle };
 // default height.
 const PADDING_V = 10;
 
-const NotebookNoteCount = ({ folderId, style }: { folderId: string; style: TextStyle }) => {
+const NotebookTitle = ({ folderId, title, style }: { folderId: string; title: string; style: TextStyle }) => {
 	const counts = useNotebookNoteCounts();
-	return counts ? <Text style={[style, { flex: 0 }]}>{notebookCountSuffix(counts[folderId] ?? 0)}</Text> : null;
+	return <Text style={style} numberOfLines={1} ellipsizeMode='tail' accessibilityRole='header'>{title}{counts ? notebookCountSuffix(counts[folderId] ?? 0) : ''}</Text>;
 };
 
 type OnPressCallback=()=> void;
@@ -642,13 +642,12 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
 				return (
 					<>
-						<Text
+						{this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId() ? <NotebookTitle folderId={selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
 							ellipsizeMode={'tail'}
 							numberOfLines={1}
 							style={this.styles().titleText}
 							accessibilityRole='header'
-						>{title}</Text>
-						{this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId() ? <NotebookNoteCount folderId={selectedFolder.id} style={this.styles().titleText}/> : null}
+						>{title}</Text>}
 						{hideableAfterTitleComponents}
 					</>
 				);
