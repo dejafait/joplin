@@ -20,6 +20,7 @@ import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { ContainerType } from '@joplin/lib/services/plugins/WebviewController';
 import { Dispatch } from 'redux';
 import WarningBanner from './WarningBanner';
+import useNotebookNoteCounts, { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 import shim from '@joplin/lib/shim';
 import CommandService from '@joplin/lib/services/CommandService';
@@ -33,6 +34,11 @@ export { MenuOption, MenuOptionStyle };
 // are widder and to give more room to the picker component which has a larger
 // default height.
 const PADDING_V = 10;
+
+const NotebookNoteCount = ({ folderId, style }: { folderId: string; style: TextStyle }) => {
+	const counts = useNotebookNoteCounts();
+	return counts ? <Text style={[style, { flex: 0 }]}>{notebookCountSuffix(counts[folderId] ?? 0)}</Text> : null;
+};
 
 type OnPressCallback=()=> void;
 type ScreenHeaderStyles = ReturnType<typeof StyleSheet.create>;
@@ -61,6 +67,7 @@ interface ScreenHeaderProps {
 	showRedoButton: boolean;
 	menuOptions: MenuOption[];
 	title?: string|null;
+	showNotebookNoteCount?: boolean;
 	folders: FolderEntity[];
 	folderPickerOptions?: FolderPickerOptions;
 	plugins: PluginStates;
@@ -641,6 +648,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 							style={this.styles().titleText}
 							accessibilityRole='header'
 						>{title}</Text>
+						{this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId() ? <NotebookNoteCount folderId={selectedFolder.id} style={this.styles().titleText}/> : null}
 						{hideableAfterTitleComponents}
 					</>
 				);

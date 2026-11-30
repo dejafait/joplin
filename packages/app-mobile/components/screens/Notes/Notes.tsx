@@ -317,6 +317,7 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 			>
 				<ScreenHeader
 					title={iconString + title}
+					showNotebookNoteCount={this.props.notesParentType === 'Folder'}
 					showBackButton={false}
 					sortButton_press={this.sortButton_press}
 					folderPickerOptions={this.folderPickerOptions()}
