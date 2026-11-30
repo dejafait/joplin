@@ -13,9 +13,11 @@ Always enabled in this fork, with no additional configuration. It uses the exist
 
 ## Build identities
 
-Android upstream base: `android-v3.7.12`, commit `dcfdc8f5c72fccfa515c917c1dd3ccbbe1fc5039`. Fork version: `3.7.12-rc1`, Android versionCode `209782101`. Gradle flavors: `fork` → `org.dejafait.joplin.fork`; `preview` → `org.dejafait.joplin.fork.preview`. The original icons and native code namespace are preserved. Fork-specific deep-link schemes avoid registering for the official application's links.
+Android upstream base: `android-v3.7.12`, commit `dcfdc8f5c72fccfa515c917c1dd3ccbbe1fc5039`. Fork version: `3.7.12-rc1`, Android versionCode `209782101`. Gradle flavors: `fork` → `net.cozic.joplin.fork`; `preview` → `net.cozic.joplin.fork.preview`. The original icons and native code namespace are preserved. Fork-specific deep-link schemes avoid registering for the official application's links.
 
 Preview must start with the upstream welcome/demo notes and standard settings. Never import real notes or production synchronization credentials. Initial device scope: the test tablet only, Preview first. Installation is by explicit ADB operation, not an automatic updater.
+
+[Internal pull request](https://github.com/dejafait/joplin/pull/1)
 
 ## Validation
 

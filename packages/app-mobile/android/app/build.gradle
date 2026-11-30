@@ -99,13 +99,13 @@ android {
     productFlavors {
         fork {
             dimension "distribution"
-            applicationId "org.dejafait.joplin.fork"
+            applicationId "net.cozic.joplin.fork"
             resValue "string", "app_name", "Joplin Fork"
             manifestPlaceholders = [joplinScheme: "joplin-fork"]
         }
         preview {
             dimension "distribution"
-            applicationId "org.dejafait.joplin.fork.preview"
+            applicationId "net.cozic.joplin.fork.preview"
             resValue "string", "app_name", "Joplin Fork Preview"
             manifestPlaceholders = [joplinScheme: "joplin-fork-preview"]
         }
