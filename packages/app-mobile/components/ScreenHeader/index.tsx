@@ -58,6 +58,7 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	forkShowVersion?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
 	selectedNoteIds: string[];
 	selectedFolderId: string;
@@ -187,6 +188,12 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				paddingRight: theme.marginRight,
 				color: theme.color2,
 				fontWeight: 'bold',
+			},
+			forkVersion: {
+				alignSelf: 'center',
+				color: theme.colorBright2,
+				fontSize: theme.fontSize * 0.75,
+				marginHorizontal: 4,
 			},
 			titleText: {
 				flex: 1,
@@ -684,6 +691,9 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{pluginPanelsComp}
 			{togglePluginEditorButton}
 			{selectAllButtonComp}
+			{this.props.forkShowVersion && this.props.sortButton_press && !this.props.noteSelectionEnabled && (
+				<Text style={this.styles().forkVersion} numberOfLines={1}>{shim.appVersion()}</Text>
+			)}
 			{searchButtonComp}
 			{deleteButtonComp}
 			{customDeleteButtonComp}
@@ -756,6 +766,7 @@ const ScreenHeader = connect((state: State) => {
 		locale: state.settings.locale,
 		folders: state.folders,
 		themeId: state.settings.theme,
+		forkShowVersion: state.settings['fork.showVersion'],
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
