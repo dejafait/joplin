@@ -58,6 +58,7 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	forkShowNotebookNoteCounts?: boolean;
 	selectedNoteIds: string[];
 	selectedFolderId: string;
 	notesParentType: string;
@@ -642,7 +643,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
 				return (
 					<>
-						{this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId() ? <NotebookTitle folderId={selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
+						{this.props.showNotebookNoteCount && this.props.forkShowNotebookNoteCounts && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId() ? <NotebookTitle folderId={selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
 							ellipsizeMode={'tail'}
 							numberOfLines={1}
 							style={this.styles().titleText}
@@ -755,6 +756,7 @@ const ScreenHeader = connect((state: State) => {
 		locale: state.settings.locale,
 		folders: state.folders,
 		themeId: state.settings.theme,
+		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
 		selectedFolderId: state.selectedFolderId,

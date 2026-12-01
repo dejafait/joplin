@@ -2,7 +2,7 @@
   "name": "@joplin/app-mobile",
   "description": "Joplin Fork for Android",
   "license": "AGPL-3.0-or-later",
-  "version": "3.7.12-rc2",
+  "version": "3.7.12-rc3",
   "private": true,
   "scripts": {
     "start": "BROWSERSLIST_IGNORE_OLD_DATA=true react-native start --reset-cache",

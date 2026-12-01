@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.showNotebookNoteCounts': {
+			value: false,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show note counts next to notebooks'),
+		},
 		'clientId': {
 			value: '',
 			type: SettingItemType.String,

@@ -32,6 +32,7 @@ import BottomDrawerMenu, { MenuOption, MenuOptionStyle } from './BottomDrawerMen
 import { MenuAlignment } from './BottomDrawer';
 
 interface Props {
+	forkShowNotebookNoteCounts: boolean;
 	syncStarted: boolean;
 	themeId: number;
 	dispatch: Dispatch;
@@ -313,7 +314,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 };
 
 const SideMenuContentComponent = (props: Props) => {
-	const noteCounts = useNotebookNoteCounts();
+	const noteCounts = useNotebookNoteCounts(props.forkShowNotebookNoteCounts);
 	const alwaysShowFolderIcons = useMemo(() => Folder.shouldShowFolderIcons(props.folders), [props.folders]);
 	const styles_ = useStyles(props.themeId);
 
@@ -759,6 +760,7 @@ export default connect((state: AppState) => {
 		notesParentType: state.notesParentType,
 		locale: state.settings.locale,
 		themeId: state.settings.theme,
+		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		collapsedFolderIds: state.collapsedFolderIds,
 		decryptionWorker: state.decryptionWorker,
 		resourceFetcher: state.resourceFetcher,
