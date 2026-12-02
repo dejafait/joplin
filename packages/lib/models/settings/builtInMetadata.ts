@@ -107,7 +107,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			label: () => _('Show a quick new note button'),
 		},
 		'fork.newNoteBody': {
-			value: '- o',
+			value: '- [ ] o',
 			type: SettingItemType.String,
 			public: true,
 			section: 'fork',
@@ -134,7 +134,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			label: () => _('Show a quick synchronisation button'),
 		},
 		'fork.selectedNoteColor': {
-			value: '',
+			value: '#D4D4D4',
 			type: SettingItemType.String,
 			public: true,
 			section: 'fork',
@@ -1970,7 +1970,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			appTypes: [AppType.Mobile],
 			isGlobal: true,
 		},
-		noteVisiblePanes: { value: ['editor'], type: SettingItemType.Array, storage: SettingStorage.File, isGlobal: true, public: false, appTypes: [AppType.Desktop] },
+		noteVisiblePanes: { value: ['editor'], type: SettingItemType.Array, storage: SettingStorage.File, isGlobal: true, public: false, appTypes: [AppType.Desktop, AppType.Mobile] },
 		tagHeaderIsExpanded: { value: true, type: SettingItemType.Bool, public: false, appTypes: [AppType.Desktop] },
 		folderHeaderIsExpanded: { value: true, type: SettingItemType.Bool, public: false, appTypes: [AppType.Desktop] },
 		syncReportIsVisible: { value: false, type: SettingItemType.Bool, public: false, appTypes: [AppType.Desktop] },

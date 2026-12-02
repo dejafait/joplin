@@ -648,6 +648,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 						}}
 						placeholder={hasSelectedNotes ? _n('Move %d note to notebook', 'Move %d notes to notebook', this.props.selectedNoteIds.length, this.props.selectedNoteIds.length) : undefined}
 						mustSelect={!!folderPickerOptions.mustSelect}
+						showSelectedFolderCount={!!this.props.forkShowNotebookNoteCounts && !!this.props.countFolderId && !hasSelectedNotes}
 						folders={Folder.getRealFolders(this.props.folders)}
 						coverableChildrenRight={hideableAfterTitleComponents}
 					/>
@@ -701,7 +702,16 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				<Text style={this.styles().forkVersion} numberOfLines={1}>{shim.appVersion()}</Text>
 			)}
 			{this.props.forkQuickSync && this.props.showQuickSync && !this.props.noteSelectionEnabled && (
-				<IconButton themeId={themeId} iconName='ionicon sync' iconStyle={this.styles().viewToggleIcon} description={_('Synchronise')} disabled={this.props.syncStarted} onPress={() => { void reg.scheduleSync(0); }} />
+				<IconButton
+					themeId={themeId}
+					iconName='ionicon sync-outline'
+					iconStyle={this.styles().viewToggleIcon}
+					containerStyle={{ padding: 0 }}
+					contentWrapperStyle={this.styles().viewToggleButton}
+					description={_('Synchronise')}
+					disabled={this.props.syncStarted}
+					onPress={() => { void reg.scheduleSync(0); }}
+				/>
 			)}
 			{searchButtonComp}
 			{deleteButtonComp}
