@@ -97,6 +97,24 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.quickNewNote': {
+			value: false,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show a quick new note button'),
+		},
+		'fork.newNoteBody': {
+			value: '- [ ] o',
+			type: SettingItemType.String,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Default body for new notes'),
+		},
 		'fork.showVersion': {
 			value: false,
 			type: SettingItemType.Bool,
