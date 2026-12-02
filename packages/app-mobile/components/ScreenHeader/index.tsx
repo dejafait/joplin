@@ -225,6 +225,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				alignSelf: 'center',
 				color: theme.colorBright2,
 				fontSize: theme.fontSize,
+				marginHorizontal: 4,
 			},
 			titleText: {
 				flex: 1,
