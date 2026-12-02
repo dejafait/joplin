@@ -133,6 +133,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Show a quick synchronisation button'),
 		},
+		'fork.selectedNoteColor': {
+			value: '#D4D4D4',
+			type: SettingItemType.String,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Selected note background colour (hex, blank for theme default)'),
+		},
 		'fork.showVersion': {
 			value: false,
 			type: SettingItemType.Bool,
