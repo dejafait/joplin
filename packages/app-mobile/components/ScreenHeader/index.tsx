@@ -648,7 +648,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 						}}
 						placeholder={hasSelectedNotes ? _n('Move %d note to notebook', 'Move %d notes to notebook', this.props.selectedNoteIds.length, this.props.selectedNoteIds.length) : undefined}
 						mustSelect={!!folderPickerOptions.mustSelect}
-						showSelectedFolderCount={!!this.props.forkShowNotebookNoteCounts && !!this.props.countFolderId && !hasSelectedNotes}
+						showSelectedFolderCount={!!this.props.forkShowNotebookNoteCounts && !!this.props.countFolderId && !this.props.noteSelectionEnabled}
 						folders={Folder.getRealFolders(this.props.folders)}
 						coverableChildrenRight={hideableAfterTitleComponents}
 					/>

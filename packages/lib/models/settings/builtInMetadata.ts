@@ -1778,7 +1778,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 					subType: SettingItemSubType.FontFamily,
 				},
 		'editor.mobile.defaultEditState': {
-			value: 'view',
+			value: mobilePlatform === 'android' ? 'last' : 'view',
 			type: SettingItemType.String,
 			isEnum: true,
 			section: 'editor',
