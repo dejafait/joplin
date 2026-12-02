@@ -5,6 +5,7 @@ import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import Icon from './Icon';
 import Folder from '@joplin/lib/models/Folder';
+import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../utils/hooks/useNotebookNoteCounts';
 import Synchronizer, { type ProgressReport } from '@joplin/lib/Synchronizer';
 import NavService from '@joplin/lib/services/NavService';
@@ -584,7 +585,7 @@ const SideMenuContentComponent = (props: Props) => {
 			selected={isFolderSelected(folder, { selectedFolderIds: props.selectedFolderIds, notesParentType: props.notesParentType })}
 			styles={styles_}
 			folder={folder}
-			noteCount={noteCounts && folder.id !== getTrashFolderId() && folder.id !== Folder.conflictFolderId() ? noteCounts[folder.id] ?? 0 : undefined}
+			noteCount={noteCounts && folder.id !== Folder.conflictFolderId() ? noteCounts[folder.id] ?? 0 : undefined}
 			alwaysShowFolderIcons={alwaysShowFolderIcons}
 			onPress={folder_press}
 			onLongPress={folder_longPress}
@@ -699,14 +700,14 @@ const SideMenuContentComponent = (props: Props) => {
 	// using padding. So instead creating blank elements for padding bottom and top.
 	items.push(<View style={{ height: theme.marginTop }} key="bottom_top_hack" />);
 
-	items.push(renderSidebarButton('all_notes', _('All notes'), 'document', {
+	items.push(renderSidebarButton('all_notes', _('All notes') + notebookCountSuffix(noteCounts?.[ALL_NOTES_FILTER_ID]), 'document', {
 		onPress: allNotesButton_press,
 		selected: props.notesParentType === 'SmartFilter',
 	}));
 
 	items.push(makeDivider('divider_all'));
 
-	items.push(renderSidebarButton('folder_header', _('Notebooks'), 'folder', {
+	items.push(renderSidebarButton('folder_header', _('Notebooks') + notebookCountSuffix(noteCounts ? Folder.getRealFolders(props.folders).length : undefined), 'folder', {
 		isHeader: true,
 	}));
 
