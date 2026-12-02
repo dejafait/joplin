@@ -115,6 +115,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Default body for new notes'),
 		},
+		'fork.newNoteFromClipboard': {
+			value: false,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show New note from clipboard'),
+		},
 		'fork.showVersion': {
 			value: false,
 			type: SettingItemType.Bool,

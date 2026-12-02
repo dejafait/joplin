@@ -8,6 +8,7 @@ import { useCallback, useMemo } from 'react';
 import Logger from '@joplin/utils/Logger';
 import NavService from '@joplin/lib/services/NavService';
 import { MenuOption } from '../../BottomDrawerMenu';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { useSelector } from 'react-redux';
 import { AppState } from '../../../utils/types';
 
@@ -23,6 +24,7 @@ const makeNewNote = (isTodo: boolean, action?: AttachFileAction, body = '') => {
 
 const NewNoteButton: React.FC<Props> = () => {
 	const quickNote = useSelector((state: AppState) => state.settings['fork.quickNewNote']);
+	const clipboardNote = useSelector((state: AppState) => state.settings['fork.newNoteFromClipboard']);
 	const body = useSelector((state: AppState) => state.settings['fork.newNoteBody']) ?? '';
 	const createNote = useCallback(() => makeNewNote(false, undefined, body), [body]);
 
@@ -50,9 +52,13 @@ const NewNoteButton: React.FC<Props> = () => {
 			{ isDivider: true },
 			{ icon: 'material file-document-check-outline', title: _('New to-do'), onPress: () => makeNewNote(true), autoFocus: true },
 			{ icon: 'material file-document-outline', title: _('New note'), onPress: createNote },
+			...(clipboardNote ? [{ icon: 'material clipboard-text-outline', title: _('New note from clipboard'), onPress: async () => {
+				const text = await Clipboard.getString();
+				if (text) await makeNewNote(false, undefined, text);
+			} }] : []),
 		];
 		return items;
-	}, [createNote]);
+	}, [clipboardNote, createNote]);
 
 	// Android and iOS: Accessibility actions simplify creating new notes and to-dos. These
 	// are extra important because the "note with attachment" items are annoyingly first in
