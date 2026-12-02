@@ -62,10 +62,9 @@ const AppNavComponent: React.FC<Props> = (props) => {
 
 	const theme = themeStyle(props.themeId);
 	const styles = useStyles(theme);
-	// Workaround: On Android 15 and 16, the main app content seems to auto-resize when the keyboard is shown.
-	// On earlier Android versions (and in modals), this does not seem to be the case.
+	// MainActivity handles IME insets on Android 11 and later.
 	const keyboardAvoidingViewEnabled =
-		(Platform.OS === 'android' && Platform.Version < 35)
+		(Platform.OS === 'android' && Platform.Version < 30)
 		|| Platform.OS === 'ios';
 	const autocompletionBarPadding = keyboardState.keyboardVisible && keyboardAvoidingViewEnabled ? safeAreaPadding.top : 0;
 
