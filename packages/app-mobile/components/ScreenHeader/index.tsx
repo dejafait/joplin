@@ -23,6 +23,7 @@ import WarningBanner from './WarningBanner';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 import shim from '@joplin/lib/shim';
+import { reg } from '@joplin/lib/registry';
 import CommandService from '@joplin/lib/services/CommandService';
 import Icon from '../Icon';
 import Menu from './Menu';
@@ -59,6 +60,10 @@ export enum ViewToggleButtonMode {
 
 interface ScreenHeaderProps {
 	forkShowVersion?: boolean;
+	forkQuickSync?: boolean;
+	syncStarted?: boolean;
+	countFolderId?: string;
+	showQuickSync?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
 	selectedNoteIds: string[];
 	selectedFolderId: string;
@@ -192,7 +197,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			forkVersion: {
 				alignSelf: 'center',
 				color: theme.colorBright2,
-				fontSize: theme.fontSize * 0.75,
+				fontSize: theme.fontSize,
 				marginHorizontal: 4,
 			},
 			titleText: {
@@ -641,6 +646,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 								alert(_n('This note could not be moved: %s', 'These notes could not be moved: %s', noteIds.length, error.message));
 							}
 						}}
+						placeholder={hasSelectedNotes ? _n('Move %d note to notebook', 'Move %d notes to notebook', this.props.selectedNoteIds.length, this.props.selectedNoteIds.length) : undefined}
 						mustSelect={!!folderPickerOptions.mustSelect}
 						folders={Folder.getRealFolders(this.props.folders)}
 						coverableChildrenRight={hideableAfterTitleComponents}
@@ -650,7 +656,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
 				return (
 					<>
-						{this.props.showNotebookNoteCount && this.props.forkShowNotebookNoteCounts && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId() ? <NotebookTitle folderId={selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
+						{this.props.forkShowNotebookNoteCounts && (this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId())) ? <NotebookTitle folderId={this.props.countFolderId || selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
 							ellipsizeMode={'tail'}
 							numberOfLines={1}
 							style={this.styles().titleText}
@@ -693,6 +699,9 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{selectAllButtonComp}
 			{this.props.forkShowVersion && this.props.sortButton_press && !this.props.noteSelectionEnabled && (
 				<Text style={this.styles().forkVersion} numberOfLines={1}>{shim.appVersion()}</Text>
+			)}
+			{this.props.forkQuickSync && this.props.showQuickSync && !this.props.noteSelectionEnabled && (
+				<IconButton themeId={themeId} iconName='ionicon sync' iconStyle={this.styles().viewToggleIcon} description={_('Synchronise')} disabled={this.props.syncStarted} onPress={() => { void reg.scheduleSync(0); }} />
 			)}
 			{searchButtonComp}
 			{deleteButtonComp}
@@ -767,6 +776,8 @@ const ScreenHeader = connect((state: State) => {
 		folders: state.folders,
 		themeId: state.settings.theme,
 		forkShowVersion: state.settings['fork.showVersion'],
+		forkQuickSync: state.settings['fork.quickSync'],
+		syncStarted: state.syncStarted,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,

@@ -1928,6 +1928,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			viewToggleButtonMode={viewEditToggleMode}
 			onViewTogglePress={this.toggleVisiblePanes}
 			title={getDisplayParentTitle(this.state.note, this.state.folder)}
+			countFolderId={this.state.folder?.id}
+			showQuickSync={true}
 		/>;
 
 		return (
