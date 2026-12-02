@@ -197,7 +197,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			forkVersion: {
 				alignSelf: 'center',
 				color: theme.colorBright2,
-				fontSize: theme.fontSize * 0.75,
+				fontSize: theme.fontSize,
 				marginHorizontal: 4,
 			},
 			titleText: {
