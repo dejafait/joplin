@@ -1778,7 +1778,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 					subType: SettingItemSubType.FontFamily,
 				},
 		'editor.mobile.defaultEditState': {
-			value: 'view',
+			value: mobilePlatform === 'android' ? 'last' : 'view',
 			type: SettingItemType.String,
 			isEnum: true,
 			section: 'editor',
@@ -1970,7 +1970,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			appTypes: [AppType.Mobile],
 			isGlobal: true,
 		},
-		noteVisiblePanes: { value: ['editor'], type: SettingItemType.Array, storage: SettingStorage.File, isGlobal: true, public: false, appTypes: [AppType.Desktop] },
+		noteVisiblePanes: { value: ['editor'], type: SettingItemType.Array, storage: SettingStorage.File, isGlobal: true, public: false, appTypes: [AppType.Desktop, AppType.Mobile] },
 		tagHeaderIsExpanded: { value: true, type: SettingItemType.Bool, public: false, appTypes: [AppType.Desktop] },
 		folderHeaderIsExpanded: { value: true, type: SettingItemType.Bool, public: false, appTypes: [AppType.Desktop] },
 		syncReportIsVisible: { value: false, type: SettingItemType.Bool, public: false, appTypes: [AppType.Desktop] },
