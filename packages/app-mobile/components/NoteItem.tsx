@@ -23,11 +23,12 @@ interface Props {
 	note: NoteEntity;
 	noteSelectionEnabled: boolean;
 	selectedNoteIds: string[];
+	selectedNoteColor?: string;
 	highlightedWord?: string;
 	index?: number;
 }
 
-const useStyles = (themeId: number, showTopBorder: boolean) => {
+const useStyles = (themeId: number, showTopBorder: boolean, selectedNoteColor: string) => {
 	return useMemo(() => {
 		const theme = themeStyle(themeId);
 
@@ -69,8 +70,9 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 		const listItemTextWithCheckbox = { ...listItemText };
 
 		const selectionWrapperSelected = { ...selectionWrapper };
-		selectionWrapperSelected.backgroundColor = theme.selectedColor;
-		selectionWrapperSelected.borderColor = theme.selectedColor;
+		const selectionColor = /^#[0-9a-f]{6}$/i.test(selectedNoteColor) ? selectedNoteColor : theme.selectedColor;
+		selectionWrapperSelected.backgroundColor = selectionColor;
+		selectionWrapperSelected.borderColor = selectionColor;
 		selectionWrapperSelected.borderTopWidth = 1;
 		selectionWrapperSelected.borderBottomWidth = 1;
 		selectionWrapperSelected.marginVertical = -1;
@@ -97,11 +99,11 @@ const useStyles = (themeId: number, showTopBorder: boolean) => {
 			},
 			uncheckedOpacityStyle: { },
 		});
-	}, [themeId, showTopBorder]);
+	}, [themeId, showTopBorder, selectedNoteColor]);
 };
 
 const NoteItemComponent: React.FC<Props> = memo(props => {
-	const styles = useStyles(props.themeId, props.index !== 0);
+	const styles = useStyles(props.themeId, props.index !== 0, props.selectedNoteColor ?? '');
 	const suppressPressUntilRef = useRef(0);
 
 	const todoCheckbox_change = useCallback(async (checked: boolean) => {
@@ -218,5 +220,6 @@ export default connect((state: AppState) => {
 		themeId: state.settings.theme,
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
+		selectedNoteColor: state.settings['fork.selectedNoteColor'],
 	};
 })(NoteItemComponent);
