@@ -58,6 +58,8 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	forkShowVersion?: boolean;
+	showVersionAfterTitle?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
 	countFolderId?: string;
 	selectedNoteIds: string[];
@@ -188,6 +190,28 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				paddingRight: theme.marginRight,
 				color: theme.color2,
 				fontWeight: 'bold',
+			},
+			titleAndVersion: {
+				flex: 1,
+				minWidth: 0,
+				flexDirection: 'row',
+				alignItems: 'center',
+				paddingLeft: 10,
+			},
+			priorityTitle: {
+				flex: 0,
+				flexShrink: 0,
+				maxWidth: '100%',
+				marginLeft: 0,
+			},
+			forkVersion: {
+				flexShrink: 1,
+				minWidth: 0,
+				marginLeft: 'auto',
+				textAlign: 'right',
+				alignSelf: 'center',
+				color: theme.colorBright2,
+				fontSize: theme.fontSize,
 			},
 			titleText: {
 				flex: 1,
@@ -588,6 +612,10 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			});
 		}
 
+		const versionLabel = this.props.forkShowVersion && !this.props.noteSelectionEnabled
+			? <Text style={this.styles().forkVersion} ellipsizeMode='head' numberOfLines={1}>{shim.appVersion()}</Text>
+			: null;
+
 		const createTitleComponent = (hideableAfterTitleComponents: ReactElement) => {
 			const folderPickerOptions = this.props.folderPickerOptions;
 
@@ -643,14 +671,20 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				);
 			} else {
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
+				const showVersion = versionLabel && this.props.sortButton_press && !this.props.showVersionAfterTitle;
+				const titleStyle = showVersion ? [this.styles().titleText, this.styles().priorityTitle] : this.styles().titleText;
+				let titleElement = <Text ellipsizeMode='tail' numberOfLines={1} style={titleStyle} accessibilityRole='header'>{title}</Text>;
+				if (this.props.forkShowNotebookNoteCounts && (this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId()))) {
+					titleElement = <NotebookTitle folderId={this.props.countFolderId || selectedFolder.id} title={title} style={titleStyle}/>;
+				}
 				return (
 					<>
-						{this.props.forkShowNotebookNoteCounts && (this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId())) ? <NotebookTitle folderId={this.props.countFolderId || selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
-							ellipsizeMode={'tail'}
-							numberOfLines={1}
-							style={this.styles().titleText}
-							accessibilityRole='header'
-						>{title}</Text>}
+						{showVersion ? (
+							<View style={this.styles().titleAndVersion}>
+								{titleElement}
+								{versionLabel}
+							</View>
+						) : titleElement}
 						{hideableAfterTitleComponents}
 					</>
 				);
@@ -686,6 +720,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{pluginPanelsComp}
 			{togglePluginEditorButton}
 			{selectAllButtonComp}
+			{this.props.showVersionAfterTitle && versionLabel}
 			{searchButtonComp}
 			{deleteButtonComp}
 			{customDeleteButtonComp}
@@ -758,6 +793,7 @@ const ScreenHeader = connect((state: State) => {
 		locale: state.settings.locale,
 		folders: state.folders,
 		themeId: state.settings.theme,
+		forkShowVersion: state.settings['fork.showVersion'],
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
