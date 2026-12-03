@@ -16,15 +16,17 @@ const logger = Logger.create('NewNoteButton');
 interface Props {
 }
 
-const makeNewNote = (isTodo: boolean, action?: AttachFileAction) => {
+const makeNewNote = (isTodo: boolean, action?: AttachFileAction, body = '') => {
 	logger.debug(`New ${isTodo ? 'to-do' : 'note'} with action`, action);
-	const body = '';
 	return CommandService.instance().execute('newNote', body, isTodo, { attachFileAction: action });
 };
 
 const NewNoteButton: React.FC<Props> = () => {
 	const quickNote = useSelector((state: AppState) => state.settings['fork.quickNewNote']);
-	const createNote = useCallback(() => makeNewNote(false), []);
+	const useDefaultBody = useSelector((state: AppState) => state.settings['fork.useNewNoteBody']) !== false;
+	const configuredBody = useSelector((state: AppState) => state.settings['fork.newNoteBody']);
+	const body = useDefaultBody ? configuredBody ?? '' : '';
+	const createNote = useCallback(() => makeNewNote(false, undefined, body), [body]);
 
 	const menuContent = useMemo(() => {
 		const menuItem = (icon: string, title: string, action: ()=> void) => {
