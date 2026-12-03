@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.compensateImeOverlap': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Keep the Markdown toolbar above the Android keyboard'),
+		},
 		'fork.openSearchResultOnFirstTap': {
 			value: true,
 			type: SettingItemType.Bool,
