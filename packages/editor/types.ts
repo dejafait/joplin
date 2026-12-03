@@ -219,6 +219,10 @@ export interface EditorSettings {
 	katexEnabled: boolean;
 	spellcheckEnabled: boolean;
 	inlineRenderingEnabled: boolean;
+	preserveTrailingWhitespace?: boolean;
+	renderTableOfContents?: boolean;
+	editorBacklinks?: readonly { id: string; title: string }[];
+	editorAudioResources?: readonly string[];
 	tableEditingEnabled: boolean;
 	imageRenderingEnabled: boolean;
 	readOnly: boolean;

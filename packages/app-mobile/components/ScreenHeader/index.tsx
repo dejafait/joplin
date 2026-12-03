@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { PureComponent, ReactElement } from 'react';
 import { connect } from 'react-redux';
-import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, StyleProp, TextStyle, ImageStyle } from 'react-native';
 import BackButtonService from '../../services/BackButtonService';
 import NavService from '@joplin/lib/services/NavService';
 import { _, _n } from '@joplin/lib/locale';
@@ -20,6 +20,7 @@ import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { ContainerType } from '@joplin/lib/services/plugins/WebviewController';
 import { Dispatch } from 'redux';
 import WarningBanner from './WarningBanner';
+import useTagNoteCounts from '../../utils/hooks/useTagNoteCounts';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 import shim from '@joplin/lib/shim';
@@ -36,9 +37,14 @@ export { MenuOption, MenuOptionStyle };
 // default height.
 const PADDING_V = 10;
 
-const NotebookTitle = ({ folderId, title, style }: { folderId: string; title: string; style: TextStyle }) => {
+const NotebookTitle = ({ folderId, title, style }: { folderId: string; title: string; style: StyleProp<TextStyle> }) => {
 	const counts = useNotebookNoteCounts();
 	return <Text style={style} numberOfLines={1} ellipsizeMode='tail' accessibilityRole='header'>{title}{counts ? notebookCountSuffix(counts[folderId] ?? 0) : ''}</Text>;
+};
+
+const TagTitle = ({ tagId, title, style }: { tagId: string; title: string; style: StyleProp<TextStyle> }) => {
+	const counts = useTagNoteCounts(true);
+	return <Text style={style} numberOfLines={1} ellipsizeMode='tail' accessibilityRole='header'>{title}{notebookCountSuffix(counts ? counts.byId[tagId] ?? 0 : undefined)}</Text>;
 };
 
 type OnPressCallback=()=> void;
@@ -63,6 +69,9 @@ interface ScreenHeaderProps {
 	forkQuickSync?: boolean;
 	syncStarted?: boolean;
 	countFolderId?: string;
+	countTagId?: string;
+	showTagCounts?: boolean;
+	showMoveSelectionCount?: boolean;
 	showQuickSync?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
 	selectedNoteIds: string[];
@@ -194,11 +203,27 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				color: theme.color2,
 				fontWeight: 'bold',
 			},
+			titleAndVersion: {
+				flex: 1,
+				minWidth: 0,
+				flexDirection: 'row',
+				alignItems: 'center',
+				paddingLeft: 10,
+			},
+			priorityTitle: {
+				flex: 0,
+				flexShrink: 0,
+				maxWidth: '100%',
+				marginLeft: 0,
+			},
 			forkVersion: {
+				flexShrink: 1,
+				minWidth: 0,
+				marginLeft: 'auto',
+				textAlign: 'right',
 				alignSelf: 'center',
 				color: theme.colorBright2,
 				fontSize: theme.fontSize,
-				marginHorizontal: 4,
 			},
 			titleText: {
 				flex: 1,
@@ -646,23 +671,31 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 								alert(_n('This note could not be moved: %s', 'These notes could not be moved: %s', noteIds.length, error.message));
 							}
 						}}
-						placeholder={hasSelectedNotes ? _n('Move %d note to notebook', 'Move %d notes to notebook', this.props.selectedNoteIds.length, this.props.selectedNoteIds.length) : undefined}
+						placeholder={hasSelectedNotes ? (this.props.showMoveSelectionCount ? _n('Move %d note to notebook', 'Move %d notes to notebook', this.props.selectedNoteIds.length, this.props.selectedNoteIds.length) : _('Move to notebook')) : undefined}
 						mustSelect={!!folderPickerOptions.mustSelect}
-						showSelectedFolderCount={!!this.props.forkShowNotebookNoteCounts && !!this.props.countFolderId && !this.props.noteSelectionEnabled}
+						showFolderCounts={!!this.props.forkShowNotebookNoteCounts && (!!this.props.countFolderId || hasSelectedNotes)}
 						folders={Folder.getRealFolders(this.props.folders)}
 						coverableChildrenRight={hideableAfterTitleComponents}
 					/>
 				);
 			} else {
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
+				const showVersion = this.props.forkShowVersion && this.props.sortButton_press && !this.props.noteSelectionEnabled;
+				const titleStyle = showVersion ? [this.styles().titleText, this.styles().priorityTitle] : this.styles().titleText;
+				let titleElement = <Text ellipsizeMode='tail' numberOfLines={1} style={titleStyle} accessibilityRole='header'>{title}</Text>;
+				if (this.props.showTagCounts && this.props.countTagId) {
+					titleElement = <TagTitle tagId={this.props.countTagId} title={title} style={titleStyle}/>;
+				} else if (this.props.forkShowNotebookNoteCounts && (this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId()))) {
+					titleElement = <NotebookTitle folderId={this.props.countFolderId || selectedFolder.id} title={title} style={titleStyle}/>;
+				}
 				return (
 					<>
-						{this.props.forkShowNotebookNoteCounts && (this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId())) ? <NotebookTitle folderId={this.props.countFolderId || selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
-							ellipsizeMode={'tail'}
-							numberOfLines={1}
-							style={this.styles().titleText}
-							accessibilityRole='header'
-						>{title}</Text>}
+						{showVersion ? (
+							<View style={this.styles().titleAndVersion}>
+								{titleElement}
+								<Text style={this.styles().forkVersion} ellipsizeMode='head' numberOfLines={1}>{shim.appVersion()}</Text>
+							</View>
+						) : titleElement}
 						{hideableAfterTitleComponents}
 					</>
 				);
@@ -698,9 +731,6 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{pluginPanelsComp}
 			{togglePluginEditorButton}
 			{selectAllButtonComp}
-			{this.props.forkShowVersion && this.props.sortButton_press && !this.props.noteSelectionEnabled && (
-				<Text style={this.styles().forkVersion} numberOfLines={1}>{shim.appVersion()}</Text>
-			)}
 			{this.props.forkQuickSync && this.props.showQuickSync && !this.props.noteSelectionEnabled && (
 				<IconButton
 					themeId={themeId}
@@ -789,6 +819,8 @@ const ScreenHeader = connect((state: State) => {
 		forkQuickSync: state.settings['fork.quickSync'],
 		syncStarted: state.syncStarted,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
+		showTagCounts: state.settings['fork.showTagCounts'],
+		showMoveSelectionCount: state.settings['fork.showMoveSelectionCount'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
 		selectedFolderId: state.selectedFolderId,

@@ -13,6 +13,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : ReactActivity() {
+  private var compensateImeOverlap = false
+  private var refreshImePadding: (() -> Unit)? = null
+
+  fun setImeOverlapCompensation(enabled: Boolean) {
+    compensateImeOverlap = enabled
+    refreshImePadding?.invoke()
+  }
 
   /**
    * Returns the name of the main component registered from JavaScript. This is used to schedule
@@ -62,7 +69,7 @@ class MainActivity : ReactActivity() {
       val windowBottom = windowManager.currentWindowMetrics.bounds.bottom
       val imeTop = windowBottom - imeBottom
       // Some windows already resize for the IME. Pad only the part that still overlaps.
-      val overlap = if (imeBottom > 0) {
+      val overlap = if (compensateImeOverlap && imeBottom > 0) {
         (location[1] + root.height - imeTop).coerceIn(0, imeBottom)
       } else {
         0
@@ -73,6 +80,7 @@ class MainActivity : ReactActivity() {
       }
     }
 
+    refreshImePadding = ::applyOverlap
     root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyOverlap() }
     ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
       imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom

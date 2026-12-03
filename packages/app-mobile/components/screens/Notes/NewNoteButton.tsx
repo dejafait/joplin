@@ -25,7 +25,9 @@ const makeNewNote = (isTodo: boolean, action?: AttachFileAction, body = '') => {
 const NewNoteButton: React.FC<Props> = () => {
 	const quickNote = useSelector((state: AppState) => state.settings['fork.quickNewNote']);
 	const clipboardNote = useSelector((state: AppState) => state.settings['fork.newNoteFromClipboard']);
-	const body = useSelector((state: AppState) => state.settings['fork.newNoteBody']) ?? '';
+	const useDefaultBody = useSelector((state: AppState) => state.settings['fork.useNewNoteBody']) !== false;
+	const configuredBody = useSelector((state: AppState) => state.settings['fork.newNoteBody']);
+	const body = useDefaultBody ? configuredBody ?? '' : '';
 	const createNote = useCallback(() => makeNewNote(false, undefined, body), [body]);
 
 	const menuContent = useMemo(() => {

@@ -21,6 +21,7 @@ interface Props {
 
 	noteSelectionEnabled: boolean;
 	ftsEnabled: number;
+	openResultOnFirstTap: boolean;
 }
 
 const useStyles = (theme: ThemeStyle, visible: boolean) => {
@@ -112,6 +113,7 @@ const SearchScreenComponent: React.FC<Props> = props => {
 					query={query}
 					paused={paused}
 					ftsEnabled={props.ftsEnabled}
+					openResultOnFirstTap={props.openResultOnFirstTap}
 					onHighlightedWordsChange={onHighlightedWordsChange}
 				/>
 			</View>
@@ -126,6 +128,7 @@ const SearchScreen = connect((state: AppState) => {
 		settings: state.settings,
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		ftsEnabled: state.settings['db.ftsEnabled'],
+		openResultOnFirstTap: state.settings['fork.openSearchResultOnFirstTap'],
 	};
 })(SearchScreenComponent);
 

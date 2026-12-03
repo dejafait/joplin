@@ -17,7 +17,7 @@ interface FolderPickerProps {
 	mustSelect?: boolean;
 	folders: FolderEntity[];
 	placeholder?: string;
-	showSelectedFolderCount?: boolean;
+	showFolderCounts?: boolean;
 	darkText?: boolean;
 	themeId?: number;
 	coverableChildrenRight?: ReactElement|ReactElement[];
@@ -32,14 +32,14 @@ const FolderPicker: FunctionComponent<FolderPickerProps> = ({
 	mustSelect,
 	folders,
 	placeholder,
-	showSelectedFolderCount = false,
+	showFolderCounts = false,
 	darkText,
 	coverableChildrenRight,
 	onNewFolder,
 	themeId,
 }) => {
 	const theme = themeStyle(themeId);
-	const counts = useNotebookNoteCounts(showSelectedFolderCount);
+	const counts = useNotebookNoteCounts(showFolderCounts);
 
 	const addFolderChildren = (
 		folders: FolderEntityWithChildren[], pickerItems: DropdownListItem[], indent: number,
@@ -54,7 +54,7 @@ const FolderPicker: FunctionComponent<FolderPickerProps> = ({
 			const f = folders[i];
 			const icon = Folder.unserializeIcon(f.icon);
 			const iconString = icon ? `${icon.emoji} ` : '';
-			const suffix = counts && f.id === selectedFolderId ? notebookCountSuffix(counts[f.id] ?? 0) : '';
+			const suffix = counts ? notebookCountSuffix(counts[f.id] ?? 0) : '';
 			pickerItems.push({ label: iconString + Folder.displayTitle(f) + suffix, depth: indent, value: f.id });
 			pickerItems = addFolderChildren(f.children, pickerItems, indent + 1);
 		}

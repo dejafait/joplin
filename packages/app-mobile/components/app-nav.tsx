@@ -4,14 +4,14 @@ import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
 import NotesScreen from './screens/Notes/Notes';
 import SearchScreen from './screens/SearchScreen';
-import { Platform, View, StyleSheet } from 'react-native';
+import { NativeModules, Platform, View, StyleSheet } from 'react-native';
 import { AppState, Route } from '../utils/types';
 import { themeStyle } from './global-style';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import useKeyboardState from '../utils/hooks/useKeyboardState';
 import usePrevious from '@joplin/lib/hooks/usePrevious';
 import { Theme } from '@joplin/lib/themes/type';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import KeyboardAvoidingView from './KeyboardAvoidingView';
 
 interface Props {
@@ -20,6 +20,7 @@ interface Props {
 	screens: Record<string, { screen: ComponentType<any> }>;
 	dispatch: Dispatch;
 	themeId: number;
+	compensateImeOverlap: boolean;
 }
 
 const useStyles = (theme: Theme) => {
@@ -62,9 +63,14 @@ const AppNavComponent: React.FC<Props> = (props) => {
 
 	const theme = themeStyle(props.themeId);
 	const styles = useStyles(theme);
-	// MainActivity handles IME insets on Android 11 and later.
+	const usesNativeImeCompensation = Platform.OS === 'android' && Number(Platform.Version) >= 30 && Number(Platform.Version) < 35 && props.compensateImeOverlap;
+	useEffect(() => {
+		if (Platform.OS === 'android') {
+			NativeModules.SystemVersionInformationModule?.setImeOverlapCompensation(usesNativeImeCompensation);
+		}
+	}, [usesNativeImeCompensation]);
 	const keyboardAvoidingViewEnabled =
-		(Platform.OS === 'android' && Platform.Version < 30)
+		(Platform.OS === 'android' && Platform.Version < 35 && !usesNativeImeCompensation)
 		|| Platform.OS === 'ios';
 	const autocompletionBarPadding = keyboardState.keyboardVisible && keyboardAvoidingViewEnabled ? safeAreaPadding.top : 0;
 
@@ -85,6 +91,7 @@ const AppNav = connect((state: AppState) => {
 	return {
 		route: state.route,
 		themeId: state.settings.theme,
+		compensateImeOverlap: state.settings['fork.compensateImeOverlap'],
 	};
 })(AppNavComponent);
 
