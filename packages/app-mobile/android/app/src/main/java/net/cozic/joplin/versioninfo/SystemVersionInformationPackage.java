@@ -3,6 +3,8 @@ package net.cozic.joplin.versioninfo;
 import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.webkit.WebView;
+import android.app.Activity;
+import net.cozic.joplin.MainActivity;
 
 import com.facebook.react.ReactPackage;
 import com.facebook.react.bridge.NativeModule;
@@ -36,6 +38,14 @@ public class SystemVersionInformationPackage implements ReactPackage {
 	public static class SystemVersionInformationModule extends ReactContextBaseJavaModule {
 		public SystemVersionInformationModule(@NonNull ReactApplicationContext context) {
 			super(context);
+		}
+
+		@ReactMethod
+		public void setImeOverlapCompensation(boolean enabled) {
+			Activity activity = getReactApplicationContext().getCurrentActivity();
+			if (activity instanceof MainActivity) {
+				activity.runOnUiThread(() -> ((MainActivity) activity).setImeOverlapCompensation(enabled));
+			}
 		}
 
 		@Override
