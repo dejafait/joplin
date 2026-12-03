@@ -17,6 +17,7 @@ interface Props {
 	onHighlightedWordsChange: (highlightedWords: (ComplexTerm | string)[])=> void;
 
 	ftsEnabled: number;
+	openResultOnFirstTap?: boolean;
 }
 
 const useResults = (props: Props) => {
@@ -118,6 +119,7 @@ const SearchResults: React.FC<Props> = props => {
 			{progressBar}
 			<FlatList
 				data={notes}
+				keyboardShouldPersistTaps={props.openResultOnFirstTap ? 'handled' : 'never'}
 				extraData={highlightedWord}
 				keyExtractor={(item) => item.id}
 				renderItem={event => <NoteItem note={event.item} highlightedWord={highlightedWord} />}
