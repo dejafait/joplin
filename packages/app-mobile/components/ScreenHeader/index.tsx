@@ -73,6 +73,7 @@ interface ScreenHeaderProps {
 	showTagCounts?: boolean;
 	showMoveSelectionCount?: boolean;
 	showQuickSync?: boolean;
+	showVersionAfterTitle?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
 	selectedNoteIds: string[];
 	selectedFolderId: string;
@@ -624,6 +625,10 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			});
 		}
 
+		const versionLabel = this.props.forkShowVersion && !this.props.noteSelectionEnabled
+			? <Text style={this.styles().forkVersion} ellipsizeMode='head' numberOfLines={1}>{shim.appVersion()}</Text>
+			: null;
+
 		const createTitleComponent = (hideableAfterTitleComponents: ReactElement) => {
 			const folderPickerOptions = this.props.folderPickerOptions;
 
@@ -680,7 +685,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				);
 			} else {
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
-				const showVersion = this.props.forkShowVersion && this.props.sortButton_press && !this.props.noteSelectionEnabled;
+				const showVersion = versionLabel && this.props.sortButton_press && !this.props.showVersionAfterTitle;
 				const titleStyle = showVersion ? [this.styles().titleText, this.styles().priorityTitle] : this.styles().titleText;
 				let titleElement = <Text ellipsizeMode='tail' numberOfLines={1} style={titleStyle} accessibilityRole='header'>{title}</Text>;
 				if (this.props.showTagCounts && this.props.countTagId) {
@@ -693,7 +698,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 						{showVersion ? (
 							<View style={this.styles().titleAndVersion}>
 								{titleElement}
-								<Text style={this.styles().forkVersion} ellipsizeMode='head' numberOfLines={1}>{shim.appVersion()}</Text>
+								{versionLabel}
 							</View>
 						) : titleElement}
 						{hideableAfterTitleComponents}
@@ -731,6 +736,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{pluginPanelsComp}
 			{togglePluginEditorButton}
 			{selectAllButtonComp}
+			{this.props.showVersionAfterTitle && versionLabel}
 			{this.props.forkQuickSync && this.props.showQuickSync && !this.props.noteSelectionEnabled && (
 				<IconButton
 					themeId={themeId}
