@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.showMoveSelectionCount': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show the selected note count in Move to notebook'),
+		},
 		'fork.selectedNoteColor': {
 			value: '#D4D4D4',
 			type: SettingItemType.String,
