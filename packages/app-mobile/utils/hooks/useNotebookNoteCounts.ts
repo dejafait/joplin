@@ -8,10 +8,15 @@ import { reg } from '@joplin/lib/registry';
 
 export const notebookCountSuffix = (count: number|undefined) => count === undefined ? '' : ` (${count})`;
 
-const useNotebookNoteCounts = () => {
+const useNotebookNoteCounts = (enabled = true) => {
 	const [counts, setCounts] = useState<Record<string, number>|null>(null);
 
 	useEffect(() => {
+		if (!enabled) {
+			setCounts(null);
+			return undefined;
+		}
+
 		let mounted = true;
 		let running = false;
 		let pending = false;
@@ -61,9 +66,9 @@ const useNotebookNoteCounts = () => {
 			eventManager.off(EventName.SyncComplete, scheduleRefresh);
 			eventManager.off(EventName.SessionEstablished, scheduleRefresh);
 		};
-	}, []);
+	}, [enabled]);
 
-	return counts;
+	return enabled ? counts : null;
 };
 
 export default useNotebookNoteCounts;
