@@ -317,10 +317,11 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 			>
 				<ScreenHeader
 					title={iconString + title}
+					countTagId={this.props.notesParentType === 'Tag' ? this.props.selectedTagId : undefined}
 					showNotebookNoteCount={this.props.notesParentType === 'Folder'}
 					countFolderId={this.props.notesParentType === 'SmartFilter' && this.props.selectedSmartFilterId === ALL_NOTES_FILTER_ID ? ALL_NOTES_FILTER_ID : undefined}
-					showBackButton={false}
 					showQuickSync={true}
+					showBackButton={false}
 					sortButton_press={this.sortButton_press}
 					folderPickerOptions={this.folderPickerOptions()}
 					showSearchButton={true}
