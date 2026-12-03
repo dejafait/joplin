@@ -221,6 +221,7 @@ export interface EditorSettings {
 	inlineRenderingEnabled: boolean;
 	preserveTrailingWhitespace?: boolean;
 	renderTableOfContents?: boolean;
+	editorBacklinks?: readonly { id: string; title: string }[];
 	editorAudioResources?: readonly string[];
 	tableEditingEnabled: boolean;
 	imageRenderingEnabled: boolean;

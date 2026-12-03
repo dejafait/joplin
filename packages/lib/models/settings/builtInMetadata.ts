@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.showEditorBacklinks': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show backlinks in the Markdown editor'),
+		},
 		'fork.renderEditorToc': {
 			value: true,
 			type: SettingItemType.Bool,

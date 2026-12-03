@@ -34,6 +34,8 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Mobile: Show a clickable table of contents in the editor](docs/fork-features/mobile-editor-toc.md)
 
+- [Mobile: Show clickable backlinks in the editor](docs/fork-features/mobile-editor-backlinks.md)
+
 ## Builds
 
 Current target: Android `3.7.12-rc3`, with distinct **Joplin Fork** and **Joplin Fork Preview** packages. Preview uses only demo data and standard settings. The signed Preview APK, checksum and validation results are available in [Android 3.7.12-rc2](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc2). No desktop or server binaries are included at this stage.
