@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.selectedNoteColor': {
+			value: '#D4D4D4',
+			type: SettingItemType.String,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Selected note background colour (hex, blank for theme default)'),
+		},
 		'fork.quickSync': {
 			value: false,
 			type: SettingItemType.Bool,
