@@ -6,6 +6,7 @@ import { connect } from 'react-redux';
 import Icon from './Icon';
 import Folder from '@joplin/lib/models/Folder';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
+import useTagNoteCounts from '../utils/hooks/useTagNoteCounts';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../utils/hooks/useNotebookNoteCounts';
 import Synchronizer, { type ProgressReport } from '@joplin/lib/Synchronizer';
 import NavService from '@joplin/lib/services/NavService';
@@ -35,6 +36,7 @@ import { MenuAlignment } from './BottomDrawer';
 interface Props {
 	forkShowVersion: boolean;
 	forkShowNotebookNoteCounts: boolean;
+	showTagCounts: boolean;
 	syncStarted: boolean;
 	themeId: number;
 	dispatch: Dispatch;
@@ -317,6 +319,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 
 const SideMenuContentComponent = (props: Props) => {
 	const noteCounts = useNotebookNoteCounts(props.forkShowNotebookNoteCounts);
+	const tagCounts = useTagNoteCounts(props.showTagCounts);
 	const alwaysShowFolderIcons = useMemo(() => Folder.shouldShowFolderIcons(props.folders), [props.folders]);
 	const styles_ = useStyles(props.themeId);
 
@@ -644,7 +647,7 @@ const SideMenuContentComponent = (props: Props) => {
 
 		items.push(renderSidebarButton('newFolder_button', _('New Notebook'), 'folder-open', { onPress: newFolderButton_press }));
 
-		items.push(renderSidebarButton('tag_button', _('Tags'), 'pricetag', { onPress: tagButton_press }));
+		items.push(renderSidebarButton('tag_button', _('Tags') + notebookCountSuffix(tagCounts?.total), 'pricetag', { onPress: tagButton_press }));
 
 		if (props.profileConfig && props.profileConfig.profiles.length > 1) {
 			items.push(renderSidebarButton('switchProfile_button', _('Switch profile'), 'people-circle-outline', { onPress: switchProfileButton_press }));
@@ -767,6 +770,7 @@ export default connect((state: AppState) => {
 		themeId: state.settings.theme,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		forkShowVersion: state.settings['fork.showVersion'],
+		showTagCounts: state.settings['fork.showTagCounts'],
 		collapsedFolderIds: state.collapsedFolderIds,
 		decryptionWorker: state.decryptionWorker,
 		resourceFetcher: state.resourceFetcher,
