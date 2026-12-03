@@ -26,6 +26,8 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Mobile: keep the Markdown toolbar above the keyboard](docs/fork-features/mobile-android-ime-insets.md)
 
+- [Mobile: show tag and tagged note counts](docs/fork-features/mobile-tag-counts.md)
+
 ## Builds
 
 Current target: Android `3.7.12-rc3`, with distinct **Joplin Fork** and **Joplin Fork Preview** packages. Preview uses only demo data and standard settings. The signed Preview APK, checksum and validation results are available in [Android 3.7.12-rc2](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc2). No desktop or server binaries are included at this stage.

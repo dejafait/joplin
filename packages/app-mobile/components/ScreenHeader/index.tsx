@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { PureComponent, ReactElement } from 'react';
 import { connect } from 'react-redux';
-import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ViewStyle, StyleProp, TextStyle, ImageStyle } from 'react-native';
 import BackButtonService from '../../services/BackButtonService';
 import NavService from '@joplin/lib/services/NavService';
 import { _, _n } from '@joplin/lib/locale';
@@ -20,6 +20,7 @@ import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { ContainerType } from '@joplin/lib/services/plugins/WebviewController';
 import { Dispatch } from 'redux';
 import WarningBanner from './WarningBanner';
+import useTagNoteCounts from '../../utils/hooks/useTagNoteCounts';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 import shim from '@joplin/lib/shim';
@@ -36,9 +37,14 @@ export { MenuOption, MenuOptionStyle };
 // default height.
 const PADDING_V = 10;
 
-const NotebookTitle = ({ folderId, title, style }: { folderId: string; title: string; style: TextStyle }) => {
+const NotebookTitle = ({ folderId, title, style }: { folderId: string; title: string; style: StyleProp<TextStyle> }) => {
 	const counts = useNotebookNoteCounts();
 	return <Text style={style} numberOfLines={1} ellipsizeMode='tail' accessibilityRole='header'>{title}{counts ? notebookCountSuffix(counts[folderId] ?? 0) : ''}</Text>;
+};
+
+const TagTitle = ({ tagId, title, style }: { tagId: string; title: string; style: StyleProp<TextStyle> }) => {
+	const counts = useTagNoteCounts(true);
+	return <Text style={style} numberOfLines={1} ellipsizeMode='tail' accessibilityRole='header'>{title}{notebookCountSuffix(counts ? counts.byId[tagId] ?? 0 : undefined)}</Text>;
 };
 
 type OnPressCallback=()=> void;
@@ -59,14 +65,16 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
-	showMoveSelectionCount?: boolean;
+	forkShowVersion?: boolean;
 	forkQuickSync?: boolean;
 	syncStarted?: boolean;
+	countFolderId?: string;
+	countTagId?: string;
+	showTagCounts?: boolean;
+	showMoveSelectionCount?: boolean;
 	showQuickSync?: boolean;
-	forkShowVersion?: boolean;
 	showVersionAfterTitle?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
-	countFolderId?: string;
 	selectedNoteIds: string[];
 	selectedFolderId: string;
 	notesParentType: string;
@@ -702,7 +710,9 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				const showVersion = versionLabel && this.props.sortButton_press && !this.props.showVersionAfterTitle;
 				const titleStyle = showVersion ? [this.styles().titleText, this.styles().priorityTitle] : this.styles().titleText;
 				let titleElement = <Text ellipsizeMode='tail' numberOfLines={1} style={titleStyle} accessibilityRole='header'>{title}</Text>;
-				if (this.props.forkShowNotebookNoteCounts && (this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId()))) {
+				if (this.props.showTagCounts && this.props.countTagId) {
+					titleElement = <TagTitle tagId={this.props.countTagId} title={title} style={titleStyle}/>;
+				} else if (this.props.forkShowNotebookNoteCounts && (this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId()))) {
 					titleElement = <NotebookTitle folderId={this.props.countFolderId || selectedFolder.id} title={title} style={titleStyle}/>;
 				}
 				return (
@@ -834,10 +844,11 @@ const ScreenHeader = connect((state: State) => {
 		folders: state.folders,
 		themeId: state.settings.theme,
 		forkShowVersion: state.settings['fork.showVersion'],
-		showMoveSelectionCount: state.settings['fork.showMoveSelectionCount'],
 		forkQuickSync: state.settings['fork.quickSync'],
 		syncStarted: state.syncStarted,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
+		showTagCounts: state.settings['fork.showTagCounts'],
+		showMoveSelectionCount: state.settings['fork.showMoveSelectionCount'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
 		selectedFolderId: state.selectedFolderId,
