@@ -21,6 +21,7 @@ interface Props {
 
 	noteSelectionEnabled: boolean;
 	ftsEnabled: number;
+	openResultOnFirstTap: boolean;
 }
 
 const useStyles = (theme: ThemeStyle, visible: boolean) => {
@@ -90,8 +91,6 @@ const SearchScreenComponent: React.FC<Props> = props => {
 	return (
 		<AccessibleView style={styles.rootStyle} inert={!props.visible}>
 			<ScreenHeader
-				showVersionAfterTitle
-				showQuickSync
 				title={_('Search')}
 				folderPickerOptions={{
 					visible: props.noteSelectionEnabled,
@@ -99,6 +98,8 @@ const SearchScreenComponent: React.FC<Props> = props => {
 				}}
 				showSideMenuButton={false}
 				showSearchButton={false}
+				showVersionAfterTitle={true}
+				showQuickSync={true}
 			/>
 			<View style={styles.body}>
 				<SearchBar
@@ -114,6 +115,7 @@ const SearchScreenComponent: React.FC<Props> = props => {
 					query={query}
 					paused={paused}
 					ftsEnabled={props.ftsEnabled}
+					openResultOnFirstTap={props.openResultOnFirstTap}
 					onHighlightedWordsChange={onHighlightedWordsChange}
 				/>
 			</View>
@@ -128,6 +130,7 @@ const SearchScreen = connect((state: AppState) => {
 		settings: state.settings,
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		ftsEnabled: state.settings['db.ftsEnabled'],
+		openResultOnFirstTap: state.settings['fork.openSearchResultOnFirstTap'],
 	};
 })(SearchScreenComponent);
 
