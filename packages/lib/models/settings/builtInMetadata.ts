@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.preserveTrailingWhitespace': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Keep trailing spaces when continuing Markdown lists'),
+		},
 		'fork.showTagCounts': {
 			value: true,
 			type: SettingItemType.Bool,
