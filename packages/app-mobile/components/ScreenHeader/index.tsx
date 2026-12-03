@@ -23,6 +23,7 @@ import WarningBanner from './WarningBanner';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 import shim from '@joplin/lib/shim';
+import { reg } from '@joplin/lib/registry';
 import CommandService from '@joplin/lib/services/CommandService';
 import Icon from '../Icon';
 import Menu from './Menu';
@@ -58,6 +59,9 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	forkQuickSync?: boolean;
+	syncStarted?: boolean;
+	showQuickSync?: boolean;
 	forkShowVersion?: boolean;
 	showVersionAfterTitle?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
@@ -721,6 +725,18 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{togglePluginEditorButton}
 			{selectAllButtonComp}
 			{this.props.showVersionAfterTitle && versionLabel}
+			{this.props.forkQuickSync && this.props.showQuickSync && !this.props.noteSelectionEnabled && (
+				<IconButton
+					themeId={themeId}
+					iconName='ionicon sync-outline'
+					iconStyle={this.styles().viewToggleIcon}
+					containerStyle={{ padding: 0 }}
+					contentWrapperStyle={this.styles().viewToggleButton}
+					description={_('Synchronise')}
+					disabled={this.props.syncStarted}
+					onPress={() => { void reg.scheduleSync(0); }}
+				/>
+			)}
 			{searchButtonComp}
 			{deleteButtonComp}
 			{customDeleteButtonComp}
@@ -794,6 +810,8 @@ const ScreenHeader = connect((state: State) => {
 		folders: state.folders,
 		themeId: state.settings.theme,
 		forkShowVersion: state.settings['fork.showVersion'],
+		forkQuickSync: state.settings['fork.quickSync'],
+		syncStarted: state.syncStarted,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
