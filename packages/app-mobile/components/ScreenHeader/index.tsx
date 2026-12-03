@@ -58,6 +58,7 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	countFolderId?: string;
 	selectedNoteIds: string[];
 	selectedFolderId: string;
 	notesParentType: string;
@@ -634,6 +635,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 							}
 						}}
 						mustSelect={!!folderPickerOptions.mustSelect}
+						showFolderCounts={!!this.props.countFolderId || hasSelectedNotes}
 						folders={Folder.getRealFolders(this.props.folders)}
 						coverableChildrenRight={hideableAfterTitleComponents}
 					/>
@@ -642,7 +644,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
 				return (
 					<>
-						{this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId() ? <NotebookTitle folderId={selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
+						{(this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId())) ? <NotebookTitle folderId={this.props.countFolderId || selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
 							ellipsizeMode={'tail'}
 							numberOfLines={1}
 							style={this.styles().titleText}

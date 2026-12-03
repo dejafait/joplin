@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import Folder from '@joplin/lib/models/Folder';
+import getTrashFolderId from '@joplin/lib/services/trash/getTrashFolderId';
+import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
 import eventManager, { EventName, ItemChangeEvent } from '@joplin/lib/eventManager';
 import { ModelType } from '@joplin/lib/BaseModel';
 import { reg } from '@joplin/lib/registry';
@@ -24,7 +26,9 @@ const useNotebookNoteCounts = () => {
 			try {
 				do {
 					pending = false;
-					const updated = await Folder.noteCountsByFolderId();
+					const [updated, trash] = await Promise.all([Folder.noteCountsByFolderId(), Folder.trashNoteCount()]);
+					updated[ALL_NOTES_FILTER_ID] = Object.values(updated).reduce((sum, count) => sum + count, 0);
+					updated[getTrashFolderId()] = trash;
 					if (mounted) setCounts(updated);
 				} while (mounted && pending);
 			} catch (error) {
