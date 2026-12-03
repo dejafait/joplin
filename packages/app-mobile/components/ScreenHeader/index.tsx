@@ -59,6 +59,7 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	showMoveSelectionCount?: boolean;
 	forkQuickSync?: boolean;
 	syncStarted?: boolean;
 	showQuickSync?: boolean;
@@ -689,6 +690,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 								alert(_n('This note could not be moved: %s', 'These notes could not be moved: %s', noteIds.length, error.message));
 							}
 						}}
+						placeholder={hasSelectedNotes ? (this.props.showMoveSelectionCount ? _n('Move %d note to notebook', 'Move %d notes to notebook', this.props.selectedNoteIds.length, this.props.selectedNoteIds.length) : _('Move to notebook')) : undefined}
 						mustSelect={!!folderPickerOptions.mustSelect}
 						showFolderCounts={!!this.props.forkShowNotebookNoteCounts && (!!this.props.countFolderId || hasSelectedNotes)}
 						folders={Folder.getRealFolders(this.props.folders)}
@@ -832,6 +834,7 @@ const ScreenHeader = connect((state: State) => {
 		folders: state.folders,
 		themeId: state.settings.theme,
 		forkShowVersion: state.settings['fork.showVersion'],
+		showMoveSelectionCount: state.settings['fork.showMoveSelectionCount'],
 		forkQuickSync: state.settings['fork.quickSync'],
 		syncStarted: state.syncStarted,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
