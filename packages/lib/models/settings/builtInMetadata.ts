@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.openSearchResultOnFirstTap': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Open search results on the first tap'),
+		},
 		'fork.showMoveSelectionCount': {
 			value: true,
 			type: SettingItemType.Bool,
