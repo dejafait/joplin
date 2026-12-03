@@ -65,6 +65,7 @@ interface Props {
 	plugins: PluginStates;
 	noteResources: ResourceInfos;
 	editorImageRendering: boolean;
+	preserveTrailingWhitespace?: boolean;
 	editorTableEditing: boolean;
 	editorInlineRendering: boolean;
 
@@ -290,6 +291,7 @@ const useEditorSettings = (props: Props) => {
 		inlineRenderingEnabled,
 		tableEditingEnabled: props.editorTableEditing,
 		imageRenderingEnabled: props.editorImageRendering,
+		preserveTrailingWhitespace: props.preserveTrailingWhitespace,
 		language: props.markupLanguage === MarkupLanguage.Html ? EditorLanguageType.Html : EditorLanguageType.Markdown,
 		useExternalSearch: true,
 		readOnly: props.readOnly,
@@ -307,7 +309,7 @@ const useEditorSettings = (props: Props) => {
 		indentWithTabs: true,
 
 		editorLabel: _('Markdown editor'),
-	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing]);
+	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace]);
 
 	return editorSettings;
 };
@@ -521,5 +523,6 @@ export default connect((state: AppState) => {
 		editorInlineRendering: state.settings['editor.inlineRendering'],
 		editorTableEditing: state.settings['editor.tableEditing'],
 		editorImageRendering: state.settings['editor.imageRendering'],
+		preserveTrailingWhitespace: Platform.OS === 'android' && state.settings['fork.preserveTrailingWhitespace'],
 	};
 }, null, null, { forwardRef: true })(NoteEditor);

@@ -69,7 +69,7 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 					return { closeBrackets: { brackets: openingBrackets } };
 				}),
 				keymap.of(settings.autocompleteMarkup ? [
-					{ key: 'Enter', run: insertNewlineContinueMarkup },
+					{ key: 'Enter', run: view => insertNewlineContinueMarkup(view, settings.preserveTrailingWhitespace) },
 					{ key: 'Backspace', run: deleteMarkupBackward },
 				] : []),
 			];
