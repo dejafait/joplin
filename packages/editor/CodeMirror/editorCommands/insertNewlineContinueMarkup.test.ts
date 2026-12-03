@@ -5,6 +5,16 @@ import { keymap } from '@codemirror/view';
 import insertNewlineContinueMarkup from './insertNewlineContinueMarkup';
 
 describe('insertNewlineContinueMarkup', () => {
+	it.each([false, true])('preserves end-of-line spaces only when enabled (%s)', async preserveTrailingWhitespace => {
+		const initial = '- [ ] Example  ';
+		const editor = await createTestEditor(initial, EditorSelection.cursor(initial.length), ['BulletList'], [
+			keymap.of([{ key: 'Enter', run: view => insertNewlineContinueMarkup(view, preserveTrailingWhitespace) }]),
+		], false);
+		pressReleaseKey(editor, { key: 'Enter', code: 'Enter', typesText: '\n' });
+		const previousLine = preserveTrailingWhitespace ? initial : initial.trimEnd();
+		expect(editor.state.doc.toString()).toBe(`${previousLine}\n- [ ] `);
+	});
+
 	jest.retryTimes(2);
 
 	it.each([

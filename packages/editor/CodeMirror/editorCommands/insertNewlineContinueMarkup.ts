@@ -115,7 +115,7 @@ function renumberList(after: SyntaxNode, doc: Text, changes: ChangeSpec[], offse
 	}
 }
 
-const insertNewlineContinueMarkup: StateCommand = ({ state, dispatch }) => {
+const insertNewlineContinueMarkup = ({ state, dispatch }: Parameters<StateCommand>[0], preserveTrailingWhitespace = false) => {
 	const tree = syntaxTree(state), { doc } = state;
 	let dont = null;
 	const changes = state.changeByRange(range => {
@@ -180,7 +180,9 @@ const insertNewlineContinueMarkup: StateCommand = ({ state, dispatch }) => {
 			}
 		}
 		let from = pos;
-		while (from > line.from && /\s/.test(line.text.charAt(from - line.from - 1))) from--;
+		if (!preserveTrailingWhitespace || pos !== line.to) {
+			while (from > line.from && /\s/.test(line.text.charAt(from - line.from - 1))) from--;
+		}
 		insert = normalizeIndent(insert, state);
 		changes.push({ from, to: pos, insert: state.lineBreak + insert });
 		return { range: EditorSelection.cursor(from + insert.length + 1), changes };
