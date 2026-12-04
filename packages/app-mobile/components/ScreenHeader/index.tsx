@@ -470,7 +470,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 					contentWrapperStyle={this.styles().viewToggleButton}
 					themeId={themeId}
 					description={mode === ViewToggleButtonMode.ShowViewer ? _('Stop editing') : _('Edit')}
-					iconName={mode === ViewToggleButtonMode.ShowViewer ? 'ionicon book-outline' : 'ionicon create-outline'}
+					iconName={mode === ViewToggleButtonMode.ShowViewer ? 'ionicon create-outline' : 'ionicon book-outline'}
 					iconStyle={this.styles().viewToggleIcon}
 				/>
 			);

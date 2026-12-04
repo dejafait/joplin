@@ -19,6 +19,8 @@ const logger = Logger.create('markdownEditor');
 interface Props {
 	editorOptions: EditorOptions;
 	initialSelection: SelectionRange|null;
+	initialScroll?: number;
+	initialSourceLine?: number;
 	noteHash: string;
 	globalSearch: string;
 	pluginStates: PluginStates;
@@ -40,7 +42,7 @@ const defaultSearchState: SearchState = {
 type Result = SetUpResult<EditorProcessApi> & { hasPlugins: boolean };
 
 const useWebViewSetup = ({
-	editorOptions, pluginStates, initialSelection, noteHash, globalSearch, webviewRef, onEditorEvent, onAttachFile,
+	editorOptions, pluginStates, initialSelection, initialScroll, initialSourceLine, noteHash, globalSearch, webviewRef, onEditorEvent, onAttachFile,
 }: Props): Result => {
 	const setInitialSelectionJs = initialSelection ? `
 		cm.select(${initialSelection.start}, ${initialSelection.end});
@@ -77,9 +79,26 @@ const useWebViewSetup = ({
 				// if specified, should take precedence.
 				${setInitialSelectionJs}
 				${setInitialSearchJs}
+				if (${JSON.stringify(!noteHash && typeof initialScroll === 'number')}) {
+					requestAnimationFrame(() => {
+						const line = ${JSON.stringify(initialSourceLine ?? null)};
+						if (line === null) {
+							cm.setScrollPercent(${JSON.stringify(initialScroll ?? 0)});
+							return;
+						}
+						const view = cm.editor;
+						const position = view.state.doc.line(Math.min(line + 1, view.state.doc.lines)).from;
+						view.scrollDOM.scrollTop += view.documentTop + view.lineBlockAt(position).top - view.scrollDOM.getBoundingClientRect().top;
+					});
+				}
 
 				let scrollAllowed = false;
 				let scrollAllowedTimeout;
+				let touchAnchor;
+
+				cm.editor.contentDOM.addEventListener('pointerdown', event => {
+					touchAnchor = { top: cm.editor.scrollDOM.scrollTop, y: event.clientY, time: Date.now() };
+				}, true);
 
 				window.onclick = () => {
 					scrollAllowed = true;
@@ -99,6 +118,15 @@ const useWebViewSetup = ({
 					if (!scrollAllowed) return;
 					// Do not reset scrollAllowed here, let scrollAllowedTimeout do it, because multiple resize events fire on keyboard open,
 					// so scroll should not be suppressed after the first one
+					const view = cm.editor;
+					if (touchAnchor && Date.now() - touchAnchor.time < 1000
+						&& touchAnchor.y + view.defaultLineHeight <= window.innerHeight) {
+						view.scrollDOM.scrollTop = touchAnchor.top;
+						return;
+					}
+					const caret = view.coordsAtPos(view.state.selection.main.head);
+					const viewport = view.scrollDOM.getBoundingClientRect();
+					if (caret && caret.top >= Math.max(0, viewport.top) && caret.bottom <= Math.min(window.innerHeight, viewport.bottom)) return;
 					cm.execCommand('scrollSelectionIntoView');
 				};
 			} else if (parentClassName) {
