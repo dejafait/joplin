@@ -312,6 +312,7 @@ const useEditorSettings = (props: Props) => {
 
 		keymap: EditorKeymap.Default,
 		preferMacShortcuts: shim.mobilePlatform() === 'ios',
+		deleteResourceIdOnBackspace: Platform.OS === 'android',
 
 		automatchBraces: false,
 		ignoreModifiers: false,
