@@ -31,6 +31,7 @@ export interface ExtraContentScriptSource {
 }
 
 export interface ScrollEvent {
+	sourceLine?: number;
 	fraction: number; // e.g. 0.5 when scrolled 50% of the way through the document
 }
 
@@ -67,6 +68,7 @@ export interface RenderOptions {
 
 	noteHash: string;
 	initialScrollPercent: number;
+	initialSourceLine?: number;
 
 	// Forwarded renderer settings
 	splitted?: boolean;

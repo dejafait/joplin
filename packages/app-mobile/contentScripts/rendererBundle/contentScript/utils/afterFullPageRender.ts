@@ -25,7 +25,13 @@ const afterFullPageRender = (
 			// overrides scrolling to a hash).
 			if ((initialScrollPercent ?? null) !== null) {
 				const scrollingElement = document.scrollingElement ?? document.documentElement;
-				scrollingElement.scrollTop = initialScrollPercent * scrollingElement.scrollHeight;
+				const sourceLine = renderSettings.initialSourceLine;
+				const blocks = Array.from(document.querySelectorAll('.maps-to-line[source-line]'));
+				const block = sourceLine === undefined ? undefined : blocks.find(element =>
+					Number(element.getAttribute('source-line-end')) > sourceLine);
+				scrollingElement.scrollTop = block
+					? scrollingElement.scrollTop + block.getBoundingClientRect().top
+					: initialScrollPercent * Math.max(0, scrollingElement.scrollHeight - scrollingElement.clientHeight);
 			} else if (hash) {
 				// Gives it a bit of time before scrolling to the anchor
 				// so that images are loaded.
