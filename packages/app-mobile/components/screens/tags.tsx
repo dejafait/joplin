@@ -19,10 +19,13 @@ import { PromptButtonSpec } from '../DialogManager/types';
 import MultiTouchableOpacity from '../buttons/MultiTouchableOpacity';
 import SearchBar from './SearchScreen/SearchBar';
 import Logger from '@joplin/utils/Logger';
+import useTagNoteCounts from '../../utils/hooks/useTagNoteCounts';
+import { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 const logger = Logger.create('tags');
 
 interface Props {
+	showTagCounts: boolean;
 	dispatch: Dispatch;
 	themeId: number;
 }
@@ -53,13 +56,14 @@ const useStyles = (themeId: number) => {
 };
 
 interface TagItemProps {
+	noteCount?: number;
 	tag: TagEntity;
 	themeId: number;
 	onPress: (id: string)=> void;
 	onLongPress: (tag: TagEntity)=> void;
 }
 
-const TagItem: React.FC<TagItemProps> = ({ tag, themeId, onPress, onLongPress }) => {
+const TagItem: React.FC<TagItemProps> = ({ tag, noteCount, themeId, onPress, onLongPress }) => {
 	const styles = useStyles(themeId);
 	const onLongPressProps = useOnLongPressProps({ onLongPress: () => onLongPress(tag), actionDescription: _('Edit tag') });
 	const accessibilityRole: AccessibilityRole = 'button';
@@ -79,7 +83,7 @@ const TagItem: React.FC<TagItemProps> = ({ tag, themeId, onPress, onLongPress })
 			beforePressable={null}
 		>
 			<View style={styles.listItem}>
-				<Text style={styles.listItemText}>{tag.title}</Text>
+				<Text style={styles.listItemText}>{tag.title}{notebookCountSuffix(noteCount)}</Text>
 			</View>
 		</MultiTouchableOpacity>
 	);
@@ -87,6 +91,7 @@ const TagItem: React.FC<TagItemProps> = ({ tag, themeId, onPress, onLongPress })
 
 
 const TagsScreenComponent: React.FC<Props> = props => {
+	const tagCounts = useTagNoteCounts(props.showTagCounts);
 	const [tags, setTags] = useState<TagEntity[]>([]);
 	const [refreshTrigger, setRefreshTrigger] = useState(0);
 	const [searchQuery, setSearchQuery] = useState('');
@@ -219,17 +224,18 @@ const TagsScreenComponent: React.FC<Props> = props => {
 		return (
 			<TagItem
 				tag={item}
+				noteCount={tagCounts ? tagCounts.byId[item.id] ?? 0 : undefined}
 				themeId={props.themeId}
 				onPress={(id) => onTagItemPress({ id })}
 				onLongPress={onTagItemLongPress}
 			/>
 		);
-	}, [onTagItemPress, onTagItemLongPress, props.themeId]);
+	}, [onTagItemPress, onTagItemLongPress, props.themeId, tagCounts]);
 
 	return (
 		<View style={styles.rootStyle}>
 			<ScreenHeader
-				title={_('Tags')}
+				title={_('Tags') + notebookCountSuffix(tagCounts?.total)}
 				showSearchButton={true}
 				onSearchButtonPress={onSearchButtonPress}
 			/>
@@ -252,6 +258,7 @@ const TagsScreenComponent: React.FC<Props> = props => {
 const TagsScreen = connect((state: AppState) => {
 	return {
 		themeId: state.settings.theme,
+		showTagCounts: state.settings['fork.showTagCounts'],
 	};
 })(TagsScreenComponent);
 
