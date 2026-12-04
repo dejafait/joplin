@@ -19,6 +19,7 @@ const logger = Logger.create('markdownEditor');
 interface Props {
 	editorOptions: EditorOptions;
 	initialSelection: SelectionRange|null;
+	initialScroll?: number;
 	noteHash: string;
 	globalSearch: string;
 	pluginStates: PluginStates;
@@ -40,7 +41,7 @@ const defaultSearchState: SearchState = {
 type Result = SetUpResult<EditorProcessApi> & { hasPlugins: boolean };
 
 const useWebViewSetup = ({
-	editorOptions, pluginStates, initialSelection, noteHash, globalSearch, webviewRef, onEditorEvent, onAttachFile,
+	editorOptions, pluginStates, initialSelection, initialScroll, noteHash, globalSearch, webviewRef, onEditorEvent, onAttachFile,
 }: Props): Result => {
 	const setInitialSelectionJs = initialSelection ? `
 		cm.select(${initialSelection.start}, ${initialSelection.end});
@@ -77,6 +78,9 @@ const useWebViewSetup = ({
 				// if specified, should take precedence.
 				${setInitialSelectionJs}
 				${setInitialSearchJs}
+				if (${JSON.stringify(!noteHash && typeof initialScroll === 'number')}) {
+					requestAnimationFrame(() => cm.setScrollPercent(${JSON.stringify(initialScroll ?? 0)}));
+				}
 
 				let scrollAllowed = false;
 				let scrollAllowedTimeout;
@@ -99,6 +103,10 @@ const useWebViewSetup = ({
 					if (!scrollAllowed) return;
 					// Do not reset scrollAllowed here, let scrollAllowedTimeout do it, because multiple resize events fire on keyboard open,
 					// so scroll should not be suppressed after the first one
+					const view = cm.editor;
+					const caret = view.coordsAtPos(view.state.selection.main.head);
+					const viewport = view.scrollDOM.getBoundingClientRect();
+					if (caret && caret.top >= Math.max(0, viewport.top) && caret.bottom <= Math.min(window.innerHeight, viewport.bottom)) return;
 					cm.execCommand('scrollSelectionIntoView');
 				};
 			} else if (parentClassName) {
