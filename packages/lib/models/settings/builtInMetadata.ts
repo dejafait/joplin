@@ -151,6 +151,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Keep trailing spaces when continuing Markdown lists'),
 		},
+		'fork.paginateNoteLists': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Load large note lists in pages'),
+		},
 		'fork.showTagCounts': {
 			value: true,
 			type: SettingItemType.Bool,

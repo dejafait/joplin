@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { AppState as RNAppState, View, StyleSheet, NativeEventSubscription, ViewStyle, TextStyle } from 'react-native';
+import { AppState as RNAppState, View, StyleSheet, NativeEventSubscription, ViewStyle, TextStyle, Platform } from 'react-native';
 import { stateUtils } from '@joplin/lib/reducer';
 import { connect } from 'react-redux';
 import NoteList from '../../NoteList';
@@ -22,6 +22,7 @@ import { MenuChoice } from '../../DialogManager/types';
 import NewNoteButton from './NewNoteButton';
 import PerFolderSortOrderService from '@joplin/lib/services/sortOrder/PerFolderSortOrderService';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
+import noteListPage, { canPageNotes, NotePageCursor, notePageSize } from './noteListPage';
 
 interface Props {
 	dispatch: Dispatch;
@@ -32,6 +33,8 @@ interface Props {
 	folders: FolderEntity[];
 	tags: TagEntity[];
 	notesSource: string;
+	notes: NoteEntity[];
+	paginateNotes: boolean;
 	notesOrder: PreviewsOrder[];
 	uncompletedTodosOnTop: boolean;
 	showCompletedTodos: boolean;
@@ -59,6 +62,13 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 	private onAppStateChangeSub_: NativeEventSubscription = null;
 	private styles_: Record<number, Styles> = {};
 	private folderPickerOptions_: FolderPickerOptions;
+	private pageCursor_: NotePageCursor = null;
+	private pageRequest_ = 0;
+	private pageLoading_ = false;
+	private paginationActive_ = false;
+	private loadedNoteCount_ = 0;
+	private publishedNotes_: NoteEntity[] = null;
+	private reloadTimer_: ReturnType<typeof setTimeout> = null;
 
 	public constructor(props: ComponentProps) {
 		super(props);
@@ -68,7 +78,7 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 		// Force an update to the notes list when app state changes
 		const newProps = { ...this.props };
 		newProps.notesSource = '';
-		await this.refreshNotes(newProps);
+		await this.refreshNotes(newProps, false, this.paginationActive_);
 	};
 
 	private sortButton_press = async () => {
@@ -180,15 +190,30 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 
 	public async componentWillUnmount() {
 		if (this.onAppStateChangeSub_) this.onAppStateChangeSub_.remove();
+		this.pageRequest_++;
+		clearTimeout(this.reloadTimer_);
 	}
 
 	public async componentDidUpdate(prevProps: Props) {
-		if (prevProps.notesOrder !== this.props.notesOrder || prevProps.selectedFolderId !== this.props.selectedFolderId || prevProps.selectedTagId !== this.props.selectedTagId || prevProps.selectedSmartFilterId !== this.props.selectedSmartFilterId || prevProps.notesParentType !== this.props.notesParentType || prevProps.uncompletedTodosOnTop !== this.props.uncompletedTodosOnTop || prevProps.showCompletedTodos !== this.props.showCompletedTodos) {
+		if (prevProps.paginateNotes !== this.props.paginateNotes || prevProps.noteSelectionEnabled !== this.props.noteSelectionEnabled || prevProps.notesOrder !== this.props.notesOrder || prevProps.selectedFolderId !== this.props.selectedFolderId || prevProps.selectedTagId !== this.props.selectedTagId || prevProps.selectedSmartFilterId !== this.props.selectedSmartFilterId || prevProps.notesParentType !== this.props.notesParentType || prevProps.uncompletedTodosOnTop !== this.props.uncompletedTodosOnTop || prevProps.showCompletedTodos !== this.props.showCompletedTodos) {
 			await this.refreshNotes(this.props);
+		} else if (this.paginationActive_ && (this.pageLoading_ || this.pageCursor_ || this.props.notes.length > notePageSize) && prevProps.notes !== this.props.notes && this.props.notes !== this.publishedNotes_) {
+			// Reload the visible prefix when sync, edits or deletes change the cursor.
+			this.pageRequest_++;
+			this.pageLoading_ = false;
+			clearTimeout(this.reloadTimer_);
+			this.reloadTimer_ = setTimeout(() => {
+				this.reloadTimer_ = null;
+				void this.refreshNotes(this.props, false, true);
+			}, 150);
 		}
 	}
 
-	public async refreshNotes(props: Props|null = null) {
+	private loadNextPage = () => {
+		if (this.pageCursor_ && !this.pageLoading_ && !this.reloadTimer_) void this.refreshNotes(this.props, true);
+	};
+
+	public async refreshNotes(props: Props|null = null, append = false, reload = false) {
 		if (props === null) props = this.props;
 
 		const options = {
@@ -199,26 +224,62 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 		};
 
 		const parent = this.parentItem(props);
-		if (!parent) return;
+		if (!parent) {
+			this.pageRequest_++;
+			return;
+		}
 
+		const folder = props.notesParentType === 'Folder' && !itemIsInTrash(parent) && parent.id !== getTrashFolderId() && parent.id !== Folder.conflictFolderId();
+		const allNotes = props.notesParentType === 'SmartFilter' && props.selectedSmartFilterId === ALL_NOTES_FILTER_ID;
+		const paginate = Platform.OS === 'android' && props.paginateNotes && !props.noteSelectionEnabled && (folder || allNotes) && canPageNotes(props.notesOrder);
 		const source = JSON.stringify({
+			paginate,
 			options: options,
 			parentId: parent.id,
 		});
 
-		if (source === props.notesSource) return;
+		if (!append && !reload && source === props.notesSource && !paginate) return;
+		if (append && (!paginate || source !== props.notesSource)) return;
 		// For now, search refresh is handled by the search screen.
-		if (props.notesParentType === 'Search') return;
-
-		let notes: NoteEntity[] = [];
-		if (props.notesParentType === 'Folder') {
-			notes = await Note.previews(props.selectedFolderId, options);
-		} else if (props.notesParentType === 'Tag') {
-			notes = await Tag.notes(props.selectedTagId, options);
-		} else if (props.notesParentType === 'SmartFilter') {
-			notes = await Note.previews(null, options);
+		if (props.notesParentType === 'Search') {
+			this.pageRequest_++;
+			clearTimeout(this.reloadTimer_);
+			this.reloadTimer_ = null;
+			this.pageLoading_ = false;
+			this.paginationActive_ = false;
+			this.pageCursor_ = null;
+			return;
 		}
 
+		clearTimeout(this.reloadTimer_);
+		this.reloadTimer_ = null;
+		const request = ++this.pageRequest_;
+		this.pageLoading_ = true;
+		this.paginationActive_ = paginate;
+		if (!append && !reload) this.pageCursor_ = null;
+		let notes: NoteEntity[] = [];
+		let cursor: NotePageCursor = null;
+		try {
+			if (paginate) {
+				const size = reload ? Math.max(notePageSize, this.loadedNoteCount_) : notePageSize;
+				const page = await noteListPage(folder ? props.selectedFolderId : null, options, size, append ? this.pageCursor_ : null);
+				notes = append ? [...props.notes, ...page.notes] : page.notes;
+				cursor = page.cursor;
+			} else if (props.notesParentType === 'Folder') {
+				notes = await Note.previews(props.selectedFolderId, options);
+			} else if (props.notesParentType === 'Tag') {
+				notes = await Tag.notes(props.selectedTagId, options);
+			} else if (props.notesParentType === 'SmartFilter') {
+				notes = await Note.previews(null, options);
+			}
+		} finally {
+			if (request === this.pageRequest_) this.pageLoading_ = false;
+		}
+
+		if (request !== this.pageRequest_) return;
+		this.pageCursor_ = cursor;
+		this.publishedNotes_ = notes;
+		this.loadedNoteCount_ = notes.length;
 		this.props.dispatch({
 			type: 'NOTE_UPDATE_ALL',
 			notes: notes,
@@ -327,7 +388,7 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 					showSearchButton={true}
 					showSideMenuButton={true}
 				/>
-				<NoteList />
+				<NoteList onEndReached={this.loadNextPage} />
 				{actionButtonComp}
 			</AccessibleView>
 		);
@@ -350,6 +411,7 @@ const NotesScreen = connect((state: AppState) => {
 		selectedSmartFilterId: state.selectedSmartFilterId,
 		notesParentType: state.notesParentType,
 		notes: state.notes,
+		paginateNotes: !!state.settings['fork.paginateNoteLists'],
 		notesSource: state.notesSource,
 		uncompletedTodosOnTop: state.settings.uncompletedTodosOnTop,
 		showCompletedTodos: state.settings.showCompletedTodos,
