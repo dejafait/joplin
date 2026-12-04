@@ -19,7 +19,7 @@ class AudioWidget extends WidgetType {
 	public toDOM(view: EditorView) {
 		const audio = view.dom.ownerDocument.createElement('audio');
 		audio.controls = true;
-		audio.preload = 'none';
+		audio.preload = 'metadata';
 		audio.style.maxWidth = '100%';
 		audio.setAttribute('aria-label', this.label);
 		void (async () => {
