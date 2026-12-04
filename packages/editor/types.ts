@@ -212,6 +212,7 @@ export interface EditorSettings {
 
 	keymap: EditorKeymap;
 	preferMacShortcuts: boolean;
+	deleteResourceIdOnBackspace?: boolean;
 	tabMovesFocus: boolean;
 
 	markdownMarkEnabled: boolean;

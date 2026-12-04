@@ -54,6 +54,7 @@ interface Props {
 	themeId: number;
 	initialText: string;
 	initialScroll: number;
+	initialSourceLine?: number;
 	mode: EditorType;
 	markupLanguage: MarkupLanguage;
 	noteId: string;
@@ -333,6 +334,7 @@ const useEditorSettings = (props: Props) => {
 
 		keymap: EditorKeymap.Default,
 		preferMacShortcuts: shim.mobilePlatform() === 'ios',
+		deleteResourceIdOnBackspace: Platform.OS === 'android',
 
 		automatchBraces: false,
 		ignoreModifiers: false,
@@ -524,6 +526,7 @@ function NoteEditor(props: Props) {
 					initialText={props.initialText}
 					initialSelection={props.initialSelection}
 					initialScroll={props.initialScroll}
+					initialSourceLine={props.initialSourceLine}
 					editorSettings={editorSettings}
 					globalSearch={props.globalSearch}
 					onEditorEvent={onEditorEvent}

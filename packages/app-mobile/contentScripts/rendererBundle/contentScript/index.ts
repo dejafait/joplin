@@ -80,9 +80,13 @@ export const initialize = (options: RendererWebViewOptions) => {
 	const onMainContentScroll = () => {
 		const newScrollTop = document.scrollingElement.scrollTop;
 		if (lastScrollTop !== newScrollTop) {
-			const scrollHeight = document.scrollingElement.scrollHeight;
+			const { scrollHeight, clientHeight } = document.scrollingElement;
+			const blocks = Array.from(document.querySelectorAll('.maps-to-line[source-line]'));
+			const firstVisible = blocks.find(block => block.getBoundingClientRect().bottom > 1);
+			const sourceLine = firstVisible ? Number(firstVisible.getAttribute('source-line')) : undefined;
 			messenger.remoteApi.onScroll({
-				fraction: newScrollTop / (scrollHeight || 1),
+				fraction: newScrollTop / (Math.max(0, scrollHeight - clientHeight) || 1),
+				sourceLine,
 			});
 		}
 	};

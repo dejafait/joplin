@@ -247,6 +247,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				alignSelf: 'center',
 				color: theme.colorBright2,
 				fontSize: theme.fontSize,
+				marginHorizontal: 4,
 			},
 			titleText: {
 				flex: 1,
@@ -469,7 +470,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 					contentWrapperStyle={this.styles().viewToggleButton}
 					themeId={themeId}
 					description={mode === ViewToggleButtonMode.ShowViewer ? _('Stop editing') : _('Edit')}
-					iconName={mode === ViewToggleButtonMode.ShowViewer ? 'ionicon book-outline' : 'ionicon create-outline'}
+					iconName={mode === ViewToggleButtonMode.ShowViewer ? 'ionicon create-outline' : 'ionicon book-outline'}
 					iconStyle={this.styles().viewToggleIcon}
 				/>
 			);

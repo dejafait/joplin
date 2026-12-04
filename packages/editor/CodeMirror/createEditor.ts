@@ -287,6 +287,7 @@ const createEditor = (
 						props.onEvent({
 							kind: EditorEventType.Scroll,
 							fraction: getScrollFraction(view),
+							sourceLine: view.state.doc.lineAt(view.lineBlockAtHeight(view.scrollDOM.getBoundingClientRect().top - view.documentTop).from).number - 1,
 						});
 					},
 					paste: (event, view) => {
