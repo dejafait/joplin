@@ -1533,7 +1533,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		this.focusUpdateIID_ = shim.setInterval(() => {
 			if (!this.state.note) return;
 
-			let fieldToFocus = this.state.note.is_todo ? 'title' : 'body';
+			const isNewNote = this.props.provisionalNoteIds.includes(this.props.noteId);
+			let fieldToFocus = this.state.note.is_todo || isNewNote ? 'title' : 'body';
 			if (this.state.mode === 'view') fieldToFocus = '';
 
 			let done = false;
