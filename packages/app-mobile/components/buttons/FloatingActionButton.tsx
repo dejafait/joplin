@@ -26,6 +26,7 @@ interface ActionButtonProps {
 	// If not given, an "add" button will be used.
 	mainButton: ButtonSpec;
 	leadingButton?: ButtonSpec;
+	trailingButtons?: ButtonSpec[];
 	dispatch: Dispatch;
 
 	menuContent?: MenuOption[];
@@ -156,6 +157,12 @@ const FloatingActionButton = (props: ActionButtonProps) => {
 		>
 			{props.leadingButton && <FAB icon={leadingIcon} accessibilityLabel={props.leadingButton.label} onPress={props.leadingButton.onPress} />}
 			{menuButton}
+			{props.trailingButtons?.map(button => <FAB
+				key={button.icon}
+				icon={getIconRenderFunction(button.icon)}
+				accessibilityLabel={button.label}
+				onPress={button.onPress}
+			/>)}
 		</View>
 		{ props.menuContent && <BottomDrawerMenu
 			visible={open}
