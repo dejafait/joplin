@@ -63,6 +63,7 @@ export interface EditorProps {
 	initialText: string;
 	initialSelection: SelectionRange;
 	initialScroll: number;
+	initialSourceLine?: number;
 	editorSettings: EditorSettings;
 	globalSearch: string;
 	plugins: PluginStates;

@@ -90,7 +90,7 @@ const NewNoteButton: React.FC<Props> = () => {
 			label: _('More creation options'),
 		}}
 		trailingButtons={[
-			{ icon: 'mic-circle-outline', label: _('Quick recording'), onPress: () => makeNewNote(false, AttachFileAction.RecordAudio) },
+			{ icon: 'material microphone-outline', label: _('Quick recording'), onPress: () => makeNewNote(false, AttachFileAction.RecordAudio) },
 			...(quickNote ? [{ icon: 'document-outline', label: _('Quick new note'), onPress: createNote }] : []),
 		]}
 		menuContent={menuContent}

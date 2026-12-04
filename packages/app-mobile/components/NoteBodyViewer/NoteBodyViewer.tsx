@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import useOnMessage, { HandleMessageCallback, OnMarkForDownloadCallback } from './hooks/useOnMessage';
 import { useRef, useCallback } from 'react';
-import { View, ViewStyle } from 'react-native';
+import { Platform, View, ViewStyle } from 'react-native';
 import ExtendedWebView from '../ExtendedWebView';
 import { WebViewControl } from '../ExtendedWebView/types';
 import useOnResourceLongPress from './hooks/useOnResourceLongPress';
@@ -17,6 +17,8 @@ import { connect } from 'react-redux';
 import useWebViewSetup from '../../contentScripts/rendererBundle/useWebViewSetup';
 import { OnScrollCallback } from '../../contentScripts/rendererBundle/types';
 import Logger from '@joplin/utils/Logger';
+import { _ } from '@joplin/lib/locale';
+import useEditorBacklinks from '../../utils/hooks/useEditorBacklinks';
 
 const perfLogger = Logger.create('NoteBodyViewer-perf');
 
@@ -24,12 +26,15 @@ interface Props {
 	themeId: number;
 	style: ViewStyle;
 	fontSize: number;
+	noteId?: string;
+	showBacklinks: boolean;
 	noteBody: string;
 	noteMarkupLanguage: MarkupLanguage;
 	highlightedKeywords: string[];
 	noteResources: Record<string, ResourceInfo>;
 	paddingBottom: number;
 	initialScrollPercent: number|null;
+	initialSourceLine?: number;
 	noteHash: string;
 	onCheckboxChange?: HandleMessageCallback;
 	onRequestEditResource?: HandleMessageCallback;
@@ -50,6 +55,15 @@ const onJoplinLinkClick = async (message: string) => {
 
 function NoteBodyViewer(props: Props) {
 	const webviewRef = useRef<WebViewControl>(null);
+	const showEmptyNoteBacklinks = Platform.OS === 'android' && props.showBacklinks && !props.noteBody?.trim()
+		&& props.noteMarkupLanguage === MarkupLanguage.Markdown;
+	const backlinks = useEditorBacklinks(props.noteId, showEmptyNoteBacklinks);
+	const renderedBody = backlinks?.length
+		? [`### ${_('Backlinks')}`, '', ...backlinks.map(link => {
+			const title = (link.title || _('Untitled')).replace(/[^\S ]+/g, ' ').replace(/[\\[\]<>*_\x60&]/g, '\\$&');
+			return `- [${title}](:/${link.id})`;
+		})].join('\n')
+		: props.noteBody;
 
 	const onScroll = props.onScroll;
 
@@ -79,13 +93,14 @@ function NoteBodyViewer(props: Props) {
 	useRerenderHandler({
 		renderer,
 		fontSize: props.fontSize,
-		noteBody: props.noteBody,
+		noteBody: renderedBody,
 		noteMarkupLanguage: props.noteMarkupLanguage,
 		themeId: props.themeId,
 		highlightedKeywords: props.highlightedKeywords,
 		noteResources: props.noteResources,
 		noteHash: props.noteHash,
 		initialScrollPercent: props.initialScrollPercent,
+		initialSourceLine: props.initialSourceLine,
 
 		paddingBottom: props.paddingBottom,
 		showNoteLinkIcon: props.showNoteLinkIcon,
@@ -127,4 +142,5 @@ export default connect((state: AppState) => ({
 	fontSize: state.settings['style.viewer.fontSize'],
 	pluginStates: state.pluginService.plugins,
 	showNoteLinkIcon: state.settings['notes.showNoteLinkIcon'],
+	showBacklinks: state.settings['fork.showEditorBacklinks'],
 }))(NoteBodyViewer);

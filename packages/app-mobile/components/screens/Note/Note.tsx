@@ -167,12 +167,13 @@ interface State {
 	titleContainerWidth: number;
 }
 
-type ScrollEventSlice = { fraction: number };
+type ScrollEventSlice = { fraction: number; sourceLine?: number };
 
 class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> implements BaseNoteScreenComponent<State> {
 	// This isn't in this.state because we don't want changing scroll to trigger
 	// a re-render.
 	private lastBodyScroll: number|undefined = undefined;
+	private lastBodySourceLine: number|undefined;
 
 	private saveActionQueues_: Record<string, AsyncActionQueue>;
 	private doFocusUpdate_: boolean;
@@ -1611,6 +1612,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 
 	private onBodyViewerScroll = (event: ScrollEventSlice) => {
 		this.lastBodyScroll = event.fraction;
+		this.lastBodySourceLine = event.sourceLine;
 
 		NotePositionService.instance().updateScrollPosition(
 			this.props.noteId, defaultWindowId, event.fraction,
@@ -1726,6 +1728,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 						<NoteBodyViewer
 							style={this.styles().noteBodyViewer}
 							paddingBottom={150}
+							noteId={note.id}
 							noteBody={note.body}
 							noteMarkupLanguage={note.markup_language}
 							noteResources={this.state.noteResources}
@@ -1736,6 +1739,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 							onRequestEditResource={this.onEditResource}
 							onScroll={this.onBodyViewerScroll}
 							initialScrollPercent={this.lastBodyScroll}
+							initialSourceLine={this.lastBodySourceLine}
 						/>
 					);
 			} else {
@@ -1806,6 +1810,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 						}}
 
 						initialScroll={this.lastBodyScroll}
+						initialSourceLine={this.lastBodySourceLine}
 						onScroll={this.onBodyViewerScroll}
 
 						mode={this.props.editorType}
