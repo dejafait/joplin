@@ -8,6 +8,8 @@ import { useCallback, useMemo } from 'react';
 import Logger from '@joplin/utils/Logger';
 import NavService from '@joplin/lib/services/NavService';
 import { MenuOption } from '../../BottomDrawerMenu';
+import { useSelector } from 'react-redux';
+import { AppState } from '../../../utils/types';
 
 const logger = Logger.create('NewNoteButton');
 
@@ -21,6 +23,8 @@ const makeNewNote = (isTodo: boolean, action?: AttachFileAction) => {
 };
 
 const NewNoteButton: React.FC<Props> = () => {
+	const quickNote = useSelector((state: AppState) => state.settings['fork.quickNewNote']);
+	const createNote = useCallback(() => makeNewNote(false), []);
 
 	const menuContent = useMemo(() => {
 		const menuItem = (icon: string, title: string, action: ()=> void) => {
@@ -45,10 +49,10 @@ const NewNoteButton: React.FC<Props> = () => {
 			attachmentMenuItem('material microphone-outline', _('Recording'), AttachFileAction.RecordAudio),
 			{ isDivider: true },
 			{ icon: 'material file-document-check-outline', title: _('New to-do'), onPress: () => makeNewNote(true), autoFocus: true },
-			{ icon: 'material file-document-outline', title: _('New note'), onPress: () => makeNewNote(false) },
+			{ icon: 'material file-document-outline', title: _('New note'), onPress: createNote },
 		];
 		return items;
-	}, []);
+	}, [createNote]);
 
 	// Android and iOS: Accessibility actions simplify creating new notes and to-dos. These
 	// are extra important because the "note with attachment" items are annoyingly first in
@@ -65,18 +69,19 @@ const NewNoteButton: React.FC<Props> = () => {
 	}, []);
 	const onAccessibilityAction = useCallback((event: AccessibilityActionEvent) => {
 		if (event.nativeEvent.actionName === 'new-note') {
-			return makeNewNote(false);
+			return createNote();
 		} else if (event.nativeEvent.actionName === 'new-to-do') {
 			return makeNewNote(true);
 		}
 		return Promise.resolve();
-	}, []);
+	}, [createNote]);
 
 	return <FloatingActionButton
 		mainButton={{
 			icon: 'add',
 			label: _('Add new'),
 		}}
+		leadingButton={quickNote ? { icon: 'document-outline', label: _('Quick new note'), onPress: createNote } : undefined}
 		menuContent={menuContent}
 		accessibilityActions={accessibilityActions}
 		onAccessibilityAction={onAccessibilityAction}
