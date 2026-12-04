@@ -34,10 +34,10 @@ const useTagNoteCounts = (enabled: boolean) => {
 			return;
 		}
 		try {
-			const [tags, counts] = await Promise.all([Tag.all({ fields: ['id'] }), Tag.allWithNotes()]);
+			const counts = await Tag.allWithNotes();
 			if (event.cancelled) return;
 			setCounts({
-				total: tags.length,
+				total: counts.length,
 				byId: Object.fromEntries(counts.map(tag => [tag.id, Number(tag.note_count)])),
 			});
 		} catch (error) {
