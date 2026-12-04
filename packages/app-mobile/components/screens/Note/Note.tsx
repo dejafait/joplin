@@ -1617,8 +1617,6 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		);
 	};
 
-	private onMarkdownEditorScroll = () => {};
-
 	public onBodyViewerCheckboxChange(newBody: string) {
 		void this.saveOneProperty('body', newBody);
 	}
@@ -1807,12 +1805,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 							paddingRight: 0,
 						}}
 
-						// For now, only save/restore the scroll location for the Rich Text editor since that editor's
-						// scroll should roughly match the viewer. In the future, it may make sense to refactor this to
-						// use mapsToLine (similar to what's done on desktop) to sync the Markdown editor scroll, but this
-						// will require refactoring.
-						initialScroll={this.props.editorType === EditorType.RichText ? this.lastBodyScroll : undefined}
-						onScroll={this.props.editorType === EditorType.RichText ? this.onBodyViewerScroll : this.onMarkdownEditorScroll}
+						initialScroll={this.lastBodyScroll}
+						onScroll={this.onBodyViewerScroll}
 
 						mode={this.props.editorType}
 						refreshKey={this.refreshKey}
