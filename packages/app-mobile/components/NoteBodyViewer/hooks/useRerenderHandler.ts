@@ -25,6 +25,7 @@ interface Props {
 	noteResources: Record<string, ResourceInfo>;
 	noteHash: string;
 	initialScrollPercent: number|undefined;
+	initialSourceLine?: number;
 
 	paddingBottom: number;
 	showNoteLinkIcon: boolean;
@@ -137,6 +138,8 @@ const useRerenderHandler = (props: Props) => {
 			// If the hash changed, we don't set initial scroll -- we want to scroll to the hash
 			// instead.
 			initialScrollPercent: (previousHash && hashChanged) ? undefined : props.initialScrollPercent,
+			initialSourceLine: hashChanged ? undefined : props.initialSourceLine,
+			mapsToLine: true,
 			noteHash: props.noteHash,
 			showNoteLinkIcon: props.showNoteLinkIcon,
 		};
