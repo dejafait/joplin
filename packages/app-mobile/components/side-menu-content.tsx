@@ -5,6 +5,8 @@ import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import Icon from './Icon';
 import Folder from '@joplin/lib/models/Folder';
+import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
+import useNotebookNoteCounts, { notebookCountSuffix } from '../utils/hooks/useNotebookNoteCounts';
 import Synchronizer, { type ProgressReport } from '@joplin/lib/Synchronizer';
 import NavService from '@joplin/lib/services/NavService';
 import { _ } from '@joplin/lib/locale';
@@ -158,6 +160,7 @@ type Styles = ReturnType<typeof useStyles>;
 
 type FolderEventHandler = (folder: FolderEntity)=> void;
 interface FolderItemProps {
+	noteCount?: number;
 	themeId: number;
 	hasChildren: boolean;
 	collapsed: boolean;
@@ -270,7 +273,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 	// To allow screen reader users to determine whether a notebook is a subnotebook or not,
 	// depth is specified with an accessibilityLabel:
 	const folderDepthDescription = props.depth > 0 ? _('(level %d)', props.depth) : '';
-	const accessibilityLabel = `${folderTitle}  ${folderDepthDescription}`.trim();
+	const accessibilityLabel = `${folderTitle}${notebookCountSuffix(props.noteCount)}  ${folderDepthDescription}`.trim();
 	const isConflictFolder = props.folder.id === Folder.conflictFolderId();
 	const textStyle = useMemo(() => {
 		const result: TextStyle[] = [baseStyles.folderButtonText];
@@ -301,7 +304,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 						style={textStyle}
 						accessibilityLabel={accessibilityLabel}
 					>
-						{folderTitle}
+						{folderTitle}{notebookCountSuffix(props.noteCount)}
 					</Text>
 				</View>
 			</TouchableRipple>
@@ -311,6 +314,7 @@ const FolderItem: React.FC<FolderItemProps> = props => {
 };
 
 const SideMenuContentComponent = (props: Props) => {
+	const noteCounts = useNotebookNoteCounts();
 	const alwaysShowFolderIcons = useMemo(() => Folder.shouldShowFolderIcons(props.folders), [props.folders]);
 	const styles_ = useStyles(props.themeId);
 
@@ -580,6 +584,7 @@ const SideMenuContentComponent = (props: Props) => {
 			selected={isFolderSelected(folder, { selectedFolderIds: props.selectedFolderIds, notesParentType: props.notesParentType })}
 			styles={styles_}
 			folder={folder}
+			noteCount={noteCounts && folder.id !== Folder.conflictFolderId() ? noteCounts[folder.id] ?? 0 : undefined}
 			alwaysShowFolderIcons={alwaysShowFolderIcons}
 			onPress={folder_press}
 			onLongPress={folder_longPress}
@@ -694,14 +699,14 @@ const SideMenuContentComponent = (props: Props) => {
 	// using padding. So instead creating blank elements for padding bottom and top.
 	items.push(<View style={{ height: theme.marginTop }} key="bottom_top_hack" />);
 
-	items.push(renderSidebarButton('all_notes', _('All notes'), 'document', {
+	items.push(renderSidebarButton('all_notes', _('All notes') + notebookCountSuffix(noteCounts?.[ALL_NOTES_FILTER_ID]), 'document', {
 		onPress: allNotesButton_press,
 		selected: props.notesParentType === 'SmartFilter',
 	}));
 
 	items.push(makeDivider('divider_all'));
 
-	items.push(renderSidebarButton('folder_header', _('Notebooks'), 'folder', {
+	items.push(renderSidebarButton('folder_header', _('Notebooks') + notebookCountSuffix(noteCounts ? Folder.getRealFolders(props.folders).length : undefined), 'folder', {
 		isHeader: true,
 	}));
 

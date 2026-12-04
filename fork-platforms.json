@@ -1,0 +1,18 @@
+{
+  "platforms": {
+    "mobile": {
+      "upstreamTag": "android-v3.7.12",
+      "upstreamCommit": "dcfdc8f5c72fccfa515c917c1dd3ccbbe1fc5039",
+      "version": "3.7.12-rc2",
+      "featureBranch": "feature/mobile-notebook-note-counts",
+      "previewPackage": "net.cozic.joplin.fork.preview",
+      "forkPackage": "net.cozic.joplin.fork"
+    },
+    "desktop": {
+      "status": "not-started"
+    },
+    "server": {
+      "status": "awaiting-license-clarification"
+    }
+  }
+}

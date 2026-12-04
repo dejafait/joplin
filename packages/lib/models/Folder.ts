@@ -105,6 +105,11 @@ export default class Folder extends BaseItem {
 
 	// Returns a map of folder id → number of indexable notes (excluding trash
 	// and conflicts). Folders with zero notes are omitted from the map.
+	public static async trashNoteCount() {
+		const row = await this.db().selectOne('SELECT count(*) as total FROM notes WHERE deleted_time > 0');
+		return row.total;
+	}
+
 	public static async noteCountsByFolderId() {
 		const rows = await this.db().selectAll<{ parent_id: string; total: number }>(
 			`SELECT parent_id, count(*) as total

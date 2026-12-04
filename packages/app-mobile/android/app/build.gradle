@@ -89,11 +89,26 @@ android {
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
 
         ndk {
-            abiFilters "armeabi-v7a", "x86", "arm64-v8a", "x86_64"
+            abiFilters(*((findProperty("reactNativeArchitectures") ?: "armeabi-v7a,x86,arm64-v8a,x86_64").split(",")))
         }
 
         // Needed to fix: The number of method references in a .dex file cannot exceed 64K
         multiDexEnabled true
+    }
+    flavorDimensions "distribution"
+    productFlavors {
+        fork {
+            dimension "distribution"
+            applicationId "net.cozic.joplin.fork"
+            resValue "string", "app_name", "Joplin Fork"
+            manifestPlaceholders = [joplinScheme: "joplin-fork"]
+        }
+        preview {
+            dimension "distribution"
+            applicationId "net.cozic.joplin.fork.preview"
+            resValue "string", "app_name", "Joplin Fork Preview"
+            manifestPlaceholders = [joplinScheme: "joplin-fork-preview"]
+        }
     }
     signingConfigs {
         debug {
@@ -118,7 +133,7 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.release
+            signingConfig project.hasProperty("JOPLIN_RELEASE_STORE_FILE") ? signingConfigs.release : null
             minifyEnabled enableMinifyInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }

@@ -20,6 +20,7 @@ import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { ContainerType } from '@joplin/lib/services/plugins/WebviewController';
 import { Dispatch } from 'redux';
 import WarningBanner from './WarningBanner';
+import useNotebookNoteCounts, { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 import shim from '@joplin/lib/shim';
 import CommandService from '@joplin/lib/services/CommandService';
@@ -33,6 +34,11 @@ export { MenuOption, MenuOptionStyle };
 // are widder and to give more room to the picker component which has a larger
 // default height.
 const PADDING_V = 10;
+
+const NotebookTitle = ({ folderId, title, style }: { folderId: string; title: string; style: TextStyle }) => {
+	const counts = useNotebookNoteCounts();
+	return <Text style={style} numberOfLines={1} ellipsizeMode='tail' accessibilityRole='header'>{title}{counts ? notebookCountSuffix(counts[folderId] ?? 0) : ''}</Text>;
+};
 
 type OnPressCallback=()=> void;
 type ScreenHeaderStyles = ReturnType<typeof StyleSheet.create>;
@@ -52,6 +58,7 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	countFolderId?: string;
 	selectedNoteIds: string[];
 	selectedFolderId: string;
 	notesParentType: string;
@@ -61,6 +68,7 @@ interface ScreenHeaderProps {
 	showRedoButton: boolean;
 	menuOptions: MenuOption[];
 	title?: string|null;
+	showNotebookNoteCount?: boolean;
 	folders: FolderEntity[];
 	folderPickerOptions?: FolderPickerOptions;
 	plugins: PluginStates;
@@ -627,6 +635,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 							}
 						}}
 						mustSelect={!!folderPickerOptions.mustSelect}
+						showFolderCounts={!!this.props.countFolderId || hasSelectedNotes}
 						folders={Folder.getRealFolders(this.props.folders)}
 						coverableChildrenRight={hideableAfterTitleComponents}
 					/>
@@ -635,12 +644,12 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 				const title = 'title' in this.props && this.props.title !== null ? this.props.title : '';
 				return (
 					<>
-						<Text
+						{(this.props.countFolderId || (this.props.showNotebookNoteCount && selectedFolder && !selectedFolderInTrash && selectedFolder.id !== Folder.conflictFolderId())) ? <NotebookTitle folderId={this.props.countFolderId || selectedFolder.id} title={title} style={this.styles().titleText}/> : <Text
 							ellipsizeMode={'tail'}
 							numberOfLines={1}
 							style={this.styles().titleText}
 							accessibilityRole='header'
-						>{title}</Text>
+						>{title}</Text>}
 						{hideableAfterTitleComponents}
 					</>
 				);

@@ -1,8 +1,8 @@
 {
   "name": "@joplin/app-mobile",
-  "description": "Joplin for Mobile",
+  "description": "Joplin Fork for Android",
   "license": "AGPL-3.0-or-later",
-  "version": "3.7.0",
+  "version": "3.7.12-rc2",
   "private": true,
   "scripts": {
     "start": "BROWSERSLIST_IGNORE_OLD_DATA=true react-native start --reset-cache",
@@ -168,5 +168,13 @@
         "react-native-webview@~13.12.5"
       ]
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dejafait/joplin.git"
+  },
+  "homepage": "https://github.com/dejafait/joplin",
+  "bugs": {
+    "url": "https://github.com/dejafait/joplin/issues"
   }
 }
