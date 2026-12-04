@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { Platform } from 'react-native';
 
 import { describe, it, beforeEach } from '@jest/globals';
 import { render, screen, waitFor } from '../../utils/testing/testingLibrary';
@@ -19,14 +18,15 @@ import TestProviderStack from '../testing/TestProviderStack';
 import createMockReduxStore from '../../utils/testing/createMockReduxStore';
 import Plugin from '@joplin/lib/services/plugins/Plugin';
 import { Store } from 'redux';
+import { Platform } from 'react-native';
 import { ContentScriptType } from '@joplin/lib/services/plugins/api/types';
 import { basename, dirname, join } from 'path';
 import PluginService from '@joplin/lib/services/plugins/PluginService';
 import mockPluginServiceSetup from '../../utils/testing/mockPluginServiceSetup';
 
 interface WrapperProps {
-	noteBody: string;
 	noteId?: string;
+	noteBody: string;
 	highlightedKeywords?: string[];
 	noteResources?: Record<string, ResourceInfo>;
 	onScroll?: ()=> void;
@@ -39,8 +39,8 @@ const noOpFunction = () => {};
 let testStore: Store;
 const WrappedNoteViewer: React.FC<WrapperProps> = (
 	{
-		noteBody,
 		noteId,
+		noteBody,
 		highlightedKeywords = emptyArray,
 		noteResources = emptyObject,
 		onScroll = noOpFunction,
@@ -50,8 +50,8 @@ const WrappedNoteViewer: React.FC<WrapperProps> = (
 	return <TestProviderStack store={testStore}>
 		<NoteBodyViewer
 			style={emptyObject}
-			noteBody={noteBody}
 			noteId={noteId}
+			noteBody={noteBody}
 			noteMarkupLanguage={MarkupLanguage.Markdown}
 			highlightedKeywords={highlightedKeywords}
 			noteResources={noteResources}
@@ -102,6 +102,23 @@ describe('NoteBodyViewer', () => {
 		screen.unmount();
 	});
 
+	it('should render markdown and re-render on change', async () => {
+		render(<WrappedNoteViewer noteBody='# Test'/>);
+
+		const expectHeaderToBe = async (text: string) => {
+			const noteViewer = await getNoteViewerDom();
+			await waitFor(async () => {
+				expect(noteViewer.querySelector('h1').textContent).toBe(text);
+			});
+		};
+
+		await expectHeaderToBe('Test');
+		screen.rerender(<WrappedNoteViewer noteBody='# Test 2'/>);
+		await expectHeaderToBe('Test 2');
+		screen.rerender(<WrappedNoteViewer noteBody='# Test 3'/>);
+		await expectHeaderToBe('Test 3');
+	});
+
 	it('uses the native empty-note backlinks only when the automatic plugin section is off', async () => {
 		const platform = jest.replaceProperty(Platform, 'OS', 'android');
 		try {
@@ -126,23 +143,6 @@ describe('NoteBodyViewer', () => {
 		} finally {
 			platform.restore();
 		}
-	});
-
-	it('should render markdown and re-render on change', async () => {
-		render(<WrappedNoteViewer noteBody='# Test'/>);
-
-		const expectHeaderToBe = async (text: string) => {
-			const noteViewer = await getNoteViewerDom();
-			await waitFor(async () => {
-				expect(noteViewer.querySelector('h1').textContent).toBe(text);
-			});
-		};
-
-		await expectHeaderToBe('Test');
-		screen.rerender(<WrappedNoteViewer noteBody='# Test 2'/>);
-		await expectHeaderToBe('Test 2');
-		screen.rerender(<WrappedNoteViewer noteBody='# Test 3'/>);
-		await expectHeaderToBe('Test 3');
 	});
 
 	it('should support basic renderer plugins', async () => {

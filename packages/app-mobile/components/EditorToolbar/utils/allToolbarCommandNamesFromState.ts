@@ -1,9 +1,11 @@
 import { AppState } from '../../../utils/types';
 import { utils as pluginUtils } from '@joplin/lib/services/plugins/reducer';
 import { EditorCommandType } from '@joplin/editor/types';
+import { Platform } from 'react-native';
 
 const builtInCommandNames = [
 	'attachFile',
+	...(Platform.OS === 'android' ? ['recordAudio'] : []),
 	'-',
 	'editor.textHeading1',
 	'editor.textHeading2',
