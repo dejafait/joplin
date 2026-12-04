@@ -86,10 +86,13 @@ const NewNoteButton: React.FC<Props> = () => {
 
 	return <FloatingActionButton
 		mainButton={{
-			icon: 'add',
-			label: _('Add new'),
+			icon: 'ellipsis-horizontal',
+			label: _('More creation options'),
 		}}
-		leadingButton={quickNote ? { icon: 'document-outline', label: _('Quick new note'), onPress: createNote } : undefined}
+		trailingButtons={[
+			{ icon: 'mic', label: _('Quick recording'), onPress: () => makeNewNote(false, AttachFileAction.RecordAudio) },
+			...(quickNote ? [{ icon: 'document-outline', label: _('Quick new note'), onPress: createNote }] : []),
+		]}
 		menuContent={menuContent}
 		accessibilityActions={accessibilityActions}
 		onAccessibilityAction={onAccessibilityAction}
