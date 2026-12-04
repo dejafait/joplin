@@ -1287,6 +1287,7 @@ class Setting extends BaseModel {
 	public static sectionOrder() {
 		return [
 			'general',
+			'fork',
 			'application',
 			'appearance',
 			'sync',
@@ -1354,6 +1355,7 @@ class Setting extends BaseModel {
 
 	public static sectionNameToLabel(name: string) {
 		if (name === 'general') return _('General');
+		if (name === 'fork') return 'Fork';
 		if (name === 'sync') return _('Synchronisation');
 		if (name === 'appearance') return _('Appearance');
 		if (name === 'editor') return _('Editor');
@@ -1440,6 +1442,7 @@ class Setting extends BaseModel {
 	public static sectionNameToIcon(name: string, appType: AppType) {
 		const nameToIconMap: Record<string, string> = {
 			'general': 'icon-general',
+			'fork': 'icon-general',
 			'sync': 'icon-sync',
 			'appearance': 'icon-appearance',
 			'editor': 'fas fa-edit',

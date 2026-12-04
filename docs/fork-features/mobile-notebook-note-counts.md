@@ -9,7 +9,7 @@ Show each notebook's direct note total immediately after its name, with one spac
 
 ## Activation
 
-Always enabled in this fork, with no additional configuration. It uses the existing grouped local database count; no server changes or schema migrations are required. Changes are refreshed after note/folder item events and synchronization, with a short coalescing delay. The count is the local notebook total, not the filtered or paginated visible list size.
+Enable **Show note counts next to notebooks** under **Configuration → Fork**. The option is off by default and changes apply immediately. It uses the existing grouped local database count; no server changes or schema migrations are required. Changes are refreshed after note/folder item events and synchronization, with a short coalescing delay. The count is the local notebook total, not the filtered or paginated visible list size.
 
 ## Build identities
 

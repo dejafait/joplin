@@ -1,4 +1,5 @@
 import Setting, { AppType, SettingMetadataSection, SettingSectionSource, type SettingsRecord } from '../../../models/Setting';
+import shim from '../../../shim';
 import SyncTargetRegistry from '../../../SyncTargetRegistry';
 import { _ } from '../../../locale';
 import { createSelector } from 'reselect';
@@ -295,6 +296,9 @@ export const settingsSections = createSelector(
 		}
 
 		const output = Setting.groupMetadatasBySections(metadatas);
+		if (device === AppType.Mobile && shim.mobilePlatform() === 'android' && !output.some(section => section.name === 'fork')) {
+			output.push({ name: 'fork', metadatas: [] });
+		}
 
 		if (device === AppType.Desktop || device === AppType.Cli) {
 			output.push({
