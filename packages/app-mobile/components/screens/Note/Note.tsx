@@ -149,6 +149,7 @@ interface State {
 	showCamera: boolean;
 	showImageEditor: boolean;
 	showAudioRecorder: boolean;
+	audioFinishRequest: number;
 	imageEditorResource: ResourceEntity;
 	imageEditorResourceFilepath: string;
 	noteResources: Record<string, ResourceInfo>;
@@ -167,12 +168,13 @@ interface State {
 	titleContainerWidth: number;
 }
 
-type ScrollEventSlice = { fraction: number };
+type ScrollEventSlice = { fraction: number; sourceLine?: number };
 
 class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> implements BaseNoteScreenComponent<State> {
 	// This isn't in this.state because we don't want changing scroll to trigger
 	// a re-render.
 	private lastBodyScroll: number|undefined = undefined;
+	private lastBodySourceLine: number|undefined;
 
 	private saveActionQueues_: Record<string, AsyncActionQueue>;
 	private doFocusUpdate_: boolean;
@@ -222,6 +224,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			showCamera: false,
 			showImageEditor: false,
 			showAudioRecorder: false,
+			audioFinishRequest: 0,
 			searchVisible: false,
 			imageEditorResource: null,
 			noteResources: {},
@@ -385,6 +388,11 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				},
 				setAudioRecorderVisible: (visible) => {
 					this.setState({ showAudioRecorder: visible });
+				},
+				finishAudioRecording: () => {
+					if (!this.state.showAudioRecorder) return false;
+					this.setState(state => ({ audioFinishRequest: state.audioFinishRequest + 1 }));
+					return true;
 				},
 				getMode: () => this.state.mode,
 				setMode: (mode: 'view'|'edit') => {
@@ -1558,7 +1566,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		this.focusUpdateIID_ = shim.setInterval(() => {
 			if (!this.state.note) return;
 
-			let fieldToFocus = this.state.note.is_todo ? 'title' : 'body';
+			const isNewNote = this.props.provisionalNoteIds.includes(this.props.noteId);
+			let fieldToFocus = this.state.note.is_todo || isNewNote ? 'title' : 'body';
 			if (this.state.mode === 'view') fieldToFocus = '';
 
 			let done = false;
@@ -1636,13 +1645,12 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	private onBodyViewerScroll = (event: ScrollEventSlice) => {
 		if (this.reloadInProgress_) return;
 		this.lastBodyScroll = event.fraction;
+		this.lastBodySourceLine = event.sourceLine;
 
 		NotePositionService.instance().updateScrollPosition(
 			this.props.noteId, defaultWindowId, event.fraction,
 		);
 	};
-
-	private onMarkdownEditorScroll = () => {};
 
 	public onBodyViewerCheckboxChange(newBody: string) {
 		void this.saveOneProperty('body', newBody);
@@ -1754,6 +1762,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 							noteId={note.id}
 							style={this.styles().noteBodyViewer}
 							paddingBottom={150}
+							noteId={note.id}
 							noteBody={note.body}
 							noteMarkupLanguage={note.markup_language}
 							noteResources={this.state.noteResources}
@@ -1764,6 +1773,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 							onRequestEditResource={this.onEditResource}
 							onScroll={this.onBodyViewerScroll}
 							initialScrollPercent={this.lastBodyScroll}
+							initialSourceLine={this.lastBodySourceLine}
 						/>
 					);
 			} else {
@@ -1833,12 +1843,9 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 							paddingRight: 0,
 						}}
 
-						// For now, only save/restore the scroll location for the Rich Text editor since that editor's
-						// scroll should roughly match the viewer. In the future, it may make sense to refactor this to
-						// use mapsToLine (similar to what's done on desktop) to sync the Markdown editor scroll, but this
-						// will require refactoring.
-						initialScroll={this.props.editorType === EditorType.RichText ? this.lastBodyScroll : undefined}
-						onScroll={this.props.editorType === EditorType.RichText ? this.onBodyViewerScroll : this.onMarkdownEditorScroll}
+						initialScroll={this.lastBodyScroll}
+						initialSourceLine={this.lastBodySourceLine}
+						onScroll={this.onBodyViewerScroll}
 
 						mode={this.props.editorType}
 						refreshKey={this.refreshKey}
@@ -1920,6 +1927,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				result.push(<AudioRecordingBanner
 					key='audio-recorder'
 					onFileSaved={this.audioRecordingDialog_onFile}
+					finishRequest={this.state.audioFinishRequest}
 					onDismiss={this.audioRecorderDialog_onDismiss}
 				/>);
 			}

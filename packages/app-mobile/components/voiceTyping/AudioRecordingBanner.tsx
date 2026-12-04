@@ -20,6 +20,7 @@ const logger = Logger.create('AudioRecording');
 interface Props {
 	onFileSaved: OnFileSavedCallback;
 	onDismiss: ()=> void;
+	finishRequest?: number;
 }
 
 // Modified from the Expo default recording options to create
@@ -152,10 +153,11 @@ const useAudioRecorder = (onFileSaved: OnFileSavedCallback, onDismiss: ()=> void
 	}, [recorder]);
 
 	const onStopRecording = useCallback(async () => {
+		if (!isRecordingRef.current) return;
+		isRecordingRef.current = false;
 		try {
 			setRecordingState(RecorderState.Processing);
 			await recorder.stop();
-			isRecordingRef.current = false;
 			await resetAudioMode();
 
 			const saveEvent = await recordingToSaveData(recorder.uri);
@@ -194,11 +196,24 @@ const useAudioRecorder = (onFileSaved: OnFileSavedCallback, onDismiss: ()=> void
 		}
 	}, [recorder]);
 
-	return { onStartStopRecording, error, duration: recorderStatus.durationMillis, recordingState };
+	return { onStartRecording, onStartStopRecording, error, duration: recorderStatus.durationMillis, recordingState };
 };
 
 const AudioRecordingBanner: React.FC<Props> = props => {
-	const { recordingState, onStartStopRecording, duration, error } = useAudioRecorder(props.onFileSaved, props.onDismiss);
+	const { recordingState, onStartRecording, onStartStopRecording, duration, error } = useAudioRecorder(props.onFileSaved, props.onDismiss);
+	const lastFinishRequest = useRef(props.finishRequest);
+	useEffect(() => {
+		if (lastFinishRequest.current === props.finishRequest) return;
+		lastFinishRequest.current = props.finishRequest;
+		if (recordingState === RecorderState.Recording) void onStartStopRecording();
+	}, [onStartStopRecording, props.finishRequest, recordingState]);
+	const startedAutomatically = useRef(false);
+	const autoStart = Platform.OS === 'android';
+	useEffect(() => {
+		if (!autoStart || startedAutomatically.current) return;
+		startedAutomatically.current = true;
+		void onStartRecording();
+	}, [autoStart, onStartRecording]);
 
 	const onCancelPress = useCallback(async () => {
 		if (recordingState === RecorderState.Recording) {
@@ -209,9 +224,9 @@ const AudioRecordingBanner: React.FC<Props> = props => {
 	}, [recordingState, props.onDismiss]);
 
 	const startStopButtonLabel = recordingState === RecorderState.Idle ? _('Start recording') : _('Done');
-	const allowStartStop = recordingState === RecorderState.Idle || recordingState === RecorderState.Recording;
+	const allowStartStop = (!autoStart && recordingState === RecorderState.Idle) || recordingState === RecorderState.Recording;
 	const actions = <>
-		<SecondaryButton onPress={onCancelPress}>{_('Cancel')}</SecondaryButton>
+		<SecondaryButton disabled={recordingState === RecorderState.Loading || recordingState === RecorderState.Processing} onPress={onCancelPress}>{_('Cancel')}</SecondaryButton>
 		<PrimaryButton
 			disabled={!allowStartStop}
 			onPress={onStartStopRecording}
@@ -235,7 +250,7 @@ const AudioRecordingBanner: React.FC<Props> = props => {
 		recorderState={recordingState}
 		heading={recordingState === RecorderState.Recording ? _('Recording...') : _('Voice recorder')}
 		content={
-			recordingState === RecorderState.Idle
+			!autoStart && recordingState === RecorderState.Idle
 				? _('Click "start" to attach a new voice memo to the note.')
 				: error
 		}
