@@ -22,8 +22,10 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 - [Mobile: Show a clickable table of contents in the editor](docs/fork-features/mobile-editor-toc.md)
 - [Mobile: Show clickable backlinks in the editor](docs/fork-features/mobile-editor-backlinks.md)
 
+- [Paginated Android note lists](docs/fork-features/mobile-note-list-pagination.md)
+
 ## Builds
 
-Current Android source version: `3.7.12-rc8`. Joplin Fork and Joplin Fork Preview have distinct package IDs. The [RC7 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc7) includes both signed Android APKs.
+Current Android source version: `3.7.14-rc1` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. The [RC7 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc7) includes both signed Android APKs.
 
 See [upstream documentation](https://joplinapp.org/help/) for general Joplin usage.
