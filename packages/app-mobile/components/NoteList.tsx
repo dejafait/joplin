@@ -16,6 +16,7 @@ import { themeStyle } from './global-style';
 
 interface NoteListProps {
 	themeId: number;
+	onEndReached?: ()=> void;
 	dispatch: Dispatch;
 	notesSource: string;
 	items: NoteEntity[];
@@ -90,6 +91,8 @@ class NoteListComponent extends Component<NoteListProps> {
 			return <FlatList
 				ref={ref => { this.rootRef_ = ref; }}
 				data={this.props.items}
+				onEndReached={this.props.onEndReached}
+				onEndReachedThreshold={0.5}
 				renderItem={({ item, index }) => <NoteItem note={item} index={index} />}
 				keyExtractor={item => item.id}
 			/>;
