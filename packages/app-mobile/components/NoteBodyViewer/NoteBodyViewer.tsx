@@ -9,6 +9,8 @@ import useOnResourceLongPress from './hooks/useOnResourceLongPress';
 import useRerenderHandler, { ResourceInfo } from './hooks/useRerenderHandler';
 import useSource from './hooks/useSource';
 import { PluginStates } from '@joplin/lib/services/plugins/reducer';
+import { ContentScriptType } from '@joplin/lib/services/plugins/api/types';
+import getPluginNamespacedSettingKey from '@joplin/lib/services/plugins/utils/getPluginNamespacedSettingKey';
 import { MarkupLanguage } from '@joplin/renderer';
 import shim from '@joplin/lib/shim';
 import CommandService from '@joplin/lib/services/CommandService';
@@ -21,6 +23,8 @@ import { _ } from '@joplin/lib/locale';
 import useEditorBacklinks from '../../utils/hooks/useEditorBacklinks';
 
 const perfLogger = Logger.create('NoteBodyViewer-perf');
+const automaticBacklinksPluginId = 'joplin.plugin.ambrt.backlinksToNote';
+const automaticBacklinksSetting = getPluginNamespacedSettingKey(automaticBacklinksPluginId, 'myBacklinksCustomSettingAutoMarkdown');
 
 interface Props {
 	themeId: number;
@@ -28,6 +32,7 @@ interface Props {
 	fontSize: number;
 	noteId?: string;
 	showBacklinks: boolean;
+	pluginShowsBacklinks: boolean;
 	noteBody: string;
 	noteMarkupLanguage: MarkupLanguage;
 	highlightedKeywords: string[];
@@ -55,7 +60,8 @@ const onJoplinLinkClick = async (message: string) => {
 
 function NoteBodyViewer(props: Props) {
 	const webviewRef = useRef<WebViewControl>(null);
-	const showEmptyNoteBacklinks = Platform.OS === 'android' && props.showBacklinks && !props.noteBody?.trim()
+	// The plugin already provides a viewer section, even when the note body is empty.
+	const showEmptyNoteBacklinks = Platform.OS === 'android' && props.showBacklinks && !props.pluginShowsBacklinks && !props.noteBody?.trim()
 		&& props.noteMarkupLanguage === MarkupLanguage.Markdown;
 	const backlinks = useEditorBacklinks(props.noteId, showEmptyNoteBacklinks);
 	const renderedBody = backlinks?.length
@@ -141,6 +147,8 @@ export default connect((state: AppState) => ({
 	themeId: state.settings.theme,
 	fontSize: state.settings['style.viewer.fontSize'],
 	pluginStates: state.pluginService.plugins,
+	pluginShowsBacklinks: state.settings[automaticBacklinksSetting] === true
+		&& !!state.pluginService.plugins[automaticBacklinksPluginId]?.contentScripts[ContentScriptType.MarkdownItPlugin]?.length,
 	showNoteLinkIcon: state.settings['notes.showNoteLinkIcon'],
 	showBacklinks: state.settings['fork.showEditorBacklinks'],
 }))(NoteBodyViewer);

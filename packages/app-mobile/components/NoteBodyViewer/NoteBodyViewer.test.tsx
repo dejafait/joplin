@@ -18,12 +18,14 @@ import TestProviderStack from '../testing/TestProviderStack';
 import createMockReduxStore from '../../utils/testing/createMockReduxStore';
 import Plugin from '@joplin/lib/services/plugins/Plugin';
 import { Store } from 'redux';
+import { Platform } from 'react-native';
 import { ContentScriptType } from '@joplin/lib/services/plugins/api/types';
 import { basename, dirname, join } from 'path';
 import PluginService from '@joplin/lib/services/plugins/PluginService';
 import mockPluginServiceSetup from '../../utils/testing/mockPluginServiceSetup';
 
 interface WrapperProps {
+	noteId?: string;
 	noteBody: string;
 	highlightedKeywords?: string[];
 	noteResources?: Record<string, ResourceInfo>;
@@ -37,6 +39,7 @@ const noOpFunction = () => {};
 let testStore: Store;
 const WrappedNoteViewer: React.FC<WrapperProps> = (
 	{
+		noteId,
 		noteBody,
 		highlightedKeywords = emptyArray,
 		noteResources = emptyObject,
@@ -47,6 +50,7 @@ const WrappedNoteViewer: React.FC<WrapperProps> = (
 	return <TestProviderStack store={testStore}>
 		<NoteBodyViewer
 			style={emptyObject}
+			noteId={noteId}
 			noteBody={noteBody}
 			noteMarkupLanguage={MarkupLanguage.Markdown}
 			highlightedKeywords={highlightedKeywords}
@@ -113,6 +117,32 @@ describe('NoteBodyViewer', () => {
 		await expectHeaderToBe('Test 2');
 		screen.rerender(<WrappedNoteViewer noteBody='# Test 3'/>);
 		await expectHeaderToBe('Test 3');
+	});
+
+	it('uses the native empty-note backlinks only when the automatic plugin section is off', async () => {
+		const platform = jest.replaceProperty(Platform, 'OS', 'android');
+		try {
+			const root = await Note.save({ title: 'Target', body: '' });
+			await Note.save({ title: 'Referrer', body: `[Target](:/${root.id})` });
+			const pluginId = 'joplin.plugin.ambrt.backlinksToNote';
+			const automaticSetting = `plugin-${pluginId}.myBacklinksCustomSettingAutoMarkdown`;
+			await loadTestContentScript(join(supportDir, 'plugins', 'markdownItTestPlugin.js'), pluginId);
+			testStore.dispatch({ type: 'SETTING_UPDATE_ONE', key: 'fork.showEditorBacklinks', value: true });
+			testStore.dispatch({ type: 'SETTING_UPDATE_ONE', key: automaticSetting, value: false });
+
+			render(<WrappedNoteViewer noteId={root.id} noteBody=''/>);
+			const dom = await getNoteViewerDom();
+			await waitFor(() => {
+				expect(dom.querySelector('h3')?.textContent).toBe('Backlinks');
+			});
+
+			testStore.dispatch({ type: 'SETTING_UPDATE_ONE', key: automaticSetting, value: true });
+			await waitFor(() => {
+				expect(dom.querySelector('h3')).toBeNull();
+			});
+		} finally {
+			platform.restore();
+		}
 	});
 
 	it('should support basic renderer plugins', async () => {
