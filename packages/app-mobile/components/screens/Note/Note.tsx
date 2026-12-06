@@ -1721,11 +1721,11 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			bodyComponent = renderPluginEditor();
 		} else {
 			if (this.state.mode === 'view') {
-				// Note: as of 2018-12-29 it's important not to display the viewer if the note body is empty,
-				// to avoid the HACK_webviewLoadingState related bug.
+				// Android viewer plugins can render content even when the note itself is empty.
 				bodyComponent =
-					!note || !note.body.trim() ? null : (
+					!note || (Platform.OS !== 'android' && !note.body.trim()) ? null : (
 						<NoteBodyViewer
+							noteId={note.id}
 							style={this.styles().noteBodyViewer}
 							paddingBottom={150}
 							noteBody={note.body}
