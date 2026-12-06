@@ -36,6 +36,8 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Mobile: Undo and redo title changes](docs/fork-features/mobile-title-history.md)
 
+- [Mobile: Separate the i → > title shortcut](docs/fork-features/mobile-title-shortcut-space.md)
+
 ## Builds
 
 Current Android source version: `3.7.14-rc1` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. The [RC7 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc7) includes both signed Android APKs.
