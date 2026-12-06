@@ -66,6 +66,7 @@ interface Props {
 	noteResources: ResourceInfos;
 	editorImageRendering: boolean;
 	preserveTrailingWhitespace?: boolean;
+	playAudioInEditor?: boolean;
 	editorTableEditing: boolean;
 	editorInlineRendering: boolean;
 
@@ -282,6 +283,32 @@ const useEditorSettings = (props: Props) => {
 	// to be enabled on web:
 	const inlineRenderingEnabled = props.editorInlineRendering && (!screenReaderEnabled || Platform.OS === 'web');
 
+	const editorAudioIds = useMemo(() => props.playAudioInEditor && props.mode === EditorType.Markdown ?
+		Object.entries(props.noteResources ?? {}).filter(([, info]) => (
+			info.item?.mime?.startsWith('audio/') && info.item.encryption_blob_encrypted !== 1 &&
+			info.localState?.fetch_status === Resource.FETCH_STATUS_DONE
+		)).map(([id]) => id) : undefined, [props.playAudioInEditor, props.mode, props.noteResources]);
+	const [editorAudioResources, setEditorAudioResources] = useState<{ id: string; size: number }[]>();
+	useEffect(() => {
+		let current = true;
+		if (!editorAudioIds) {
+			setEditorAudioResources(undefined);
+			return undefined;
+		}
+		const loadAudioResources = async () => {
+			try {
+				const resources = await Promise.all(editorAudioIds.map(async id => {
+					const resource = await Resource.load(id);
+					return { id, size: resource?.size ?? 0 };
+				}));
+				if (current) setEditorAudioResources(resources);
+			} catch {
+				if (current) setEditorAudioResources(editorAudioIds.map(id => ({ id, size: 0 })));
+			}
+		};
+		void loadAudioResources();
+		return () => { current = false; };
+	}, [editorAudioIds]);
 	const editorSettings: EditorSettings = useMemo(() => ({
 		themeData: editorTheme(props.themeId),
 		markdownMarkEnabled: Setting.value('markdown.plugin.mark'),
@@ -292,6 +319,7 @@ const useEditorSettings = (props: Props) => {
 		tableEditingEnabled: props.editorTableEditing,
 		imageRenderingEnabled: props.editorImageRendering,
 		preserveTrailingWhitespace: props.preserveTrailingWhitespace,
+		editorAudioResources,
 		language: props.markupLanguage === MarkupLanguage.Html ? EditorLanguageType.Html : EditorLanguageType.Markdown,
 		useExternalSearch: true,
 		readOnly: props.readOnly,
@@ -309,7 +337,7 @@ const useEditorSettings = (props: Props) => {
 		indentWithTabs: true,
 
 		editorLabel: _('Markdown editor'),
-	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace]);
+	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, editorAudioResources]);
 
 	return editorSettings;
 };
@@ -524,5 +552,6 @@ export default connect((state: AppState) => {
 		editorTableEditing: state.settings['editor.tableEditing'],
 		editorImageRendering: state.settings['editor.imageRendering'],
 		preserveTrailingWhitespace: Platform.OS === 'android' && state.settings['fork.preserveTrailingWhitespace'],
+		playAudioInEditor: Platform.OS === 'android' && state.settings['fork.playAudioInEditor'],
 	};
 }, null, null, { forwardRef: true })(NoteEditor);

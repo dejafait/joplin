@@ -962,6 +962,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	public async attachFile(
 		pickerResponse: PickerResponse,
 		fileType: string,
+		inlineRecording = false,
 	): Promise<ResourceEntity|null> {
 		logger.debug('Attaching file:', pickerResponse?.uri);
 		if (!pickerResponse) {
@@ -1036,7 +1037,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		resource = await Resource.save(resource, { isNew: true });
 
 		const resourceTag = Resource.markupTag(resource, this.state.note.markup_language);
-		const newNote = await this.insertText(resourceTag, { newLine: true });
+		const newNote = await this.insertText(inlineRecording ? `${resourceTag} ` : resourceTag, { newLine: !inlineRecording });
 
 		void this.refreshResource(resource, newNote.body);
 
@@ -1640,7 +1641,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	}
 
 	private audioRecordingDialog_onFile = (file: PickerResponse) => {
-		return this.attachFile(file, 'audio');
+		return this.attachFile(file, 'audio', true);
 	};
 
 	private audioRecorderDialog_onDismiss = () => {
