@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.renderEditorToc': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show clickable tables of contents in the Markdown editor'),
+		},
 		'fork.playAudioInEditor': {
 			value: true,
 			type: SettingItemType.Bool,
