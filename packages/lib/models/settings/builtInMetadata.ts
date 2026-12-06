@@ -223,6 +223,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Show Rename to w'),
 		},
+		'fork.enableTitleHistory': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Enable title undo and redo'),
+		},
 		'fork.selectedNoteColor': {
 			value: '#D4D4D4',
 			type: SettingItemType.String,
