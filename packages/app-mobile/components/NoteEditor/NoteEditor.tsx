@@ -69,10 +69,11 @@ interface Props {
 	editorImageRendering: boolean;
 	preserveTrailingWhitespace?: boolean;
 	renderTableOfContents?: boolean;
+	shortenInternalIds?: boolean;
+	directOpenLinks?: boolean;
+	spaceAfterInternalLink?: boolean;
 	showEditorBacklinks?: boolean;
 	playAudioInEditor?: boolean;
-	directOpenLinks?: boolean;
-	shortenInternalIds?: boolean;
 	editorTableEditing: boolean;
 	editorInlineRendering: boolean;
 
@@ -327,10 +328,11 @@ const useEditorSettings = (props: Props) => {
 		imageRenderingEnabled: props.editorImageRendering,
 		preserveTrailingWhitespace: props.preserveTrailingWhitespace,
 		renderTableOfContents: props.renderTableOfContents,
+		shortenInternalIds: props.shortenInternalIds,
+		directOpenLinks: props.directOpenLinks,
+		spaceAfterInternalLink: props.spaceAfterInternalLink,
 		editorBacklinks,
 		editorAudioResources,
-		directOpenLinks: props.directOpenLinks,
-		shortenInternalIds: props.shortenInternalIds,
 		language: props.markupLanguage === MarkupLanguage.Html ? EditorLanguageType.Html : EditorLanguageType.Markdown,
 		useExternalSearch: true,
 		readOnly: props.readOnly,
@@ -349,7 +351,7 @@ const useEditorSettings = (props: Props) => {
 		indentWithTabs: true,
 
 		editorLabel: _('Markdown editor'),
-	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, props.shortenInternalIds, props.directOpenLinks, editorBacklinks, editorAudioResources]);
+	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, props.shortenInternalIds, props.directOpenLinks, props.spaceAfterInternalLink, editorBacklinks, editorAudioResources]);
 
 	return editorSettings;
 };
@@ -566,9 +568,10 @@ export default connect((state: AppState) => {
 		editorImageRendering: state.settings['editor.imageRendering'],
 		preserveTrailingWhitespace: Platform.OS === 'android' && state.settings['fork.preserveTrailingWhitespace'],
 		renderTableOfContents: Platform.OS === 'android' && state.settings['fork.renderEditorToc'],
-		showEditorBacklinks: Platform.OS === 'android' && state.settings['fork.showEditorBacklinks'],
 		shortenInternalIds: Platform.OS === 'android' && state.settings['fork.shortenInternalIds'],
 		directOpenLinks: Platform.OS === 'android' && state.settings['fork.directOpenLinks'],
+		spaceAfterInternalLink: Platform.OS === 'android' && state.settings['fork.spaceAfterInternalLink'],
+		showEditorBacklinks: Platform.OS === 'android' && state.settings['fork.showEditorBacklinks'],
 		playAudioInEditor: Platform.OS === 'android' && state.settings['fork.playAudioInEditor'],
 	};
 }, null, null, { forwardRef: true })(NoteEditor);
