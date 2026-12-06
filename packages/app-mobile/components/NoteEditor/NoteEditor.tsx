@@ -72,6 +72,7 @@ interface Props {
 	shortenInternalIds?: boolean;
 	directOpenLinks?: boolean;
 	spaceAfterInternalLink?: boolean;
+	deleteWastebasketTaskLine?: boolean;
 	showEditorBacklinks?: boolean;
 	playAudioInEditor?: boolean;
 	editorTableEditing: boolean;
@@ -331,6 +332,7 @@ const useEditorSettings = (props: Props) => {
 		shortenInternalIds: props.shortenInternalIds,
 		directOpenLinks: props.directOpenLinks,
 		spaceAfterInternalLink: props.spaceAfterInternalLink,
+		deleteWastebasketTaskLine: props.deleteWastebasketTaskLine,
 		editorBacklinks,
 		editorAudioResources,
 		language: props.markupLanguage === MarkupLanguage.Html ? EditorLanguageType.Html : EditorLanguageType.Markdown,
@@ -351,7 +353,7 @@ const useEditorSettings = (props: Props) => {
 		indentWithTabs: true,
 
 		editorLabel: _('Markdown editor'),
-	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, props.shortenInternalIds, props.directOpenLinks, props.spaceAfterInternalLink, editorBacklinks, editorAudioResources]);
+	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, props.shortenInternalIds, props.directOpenLinks, props.spaceAfterInternalLink, props.deleteWastebasketTaskLine, editorBacklinks, editorAudioResources]);
 
 	return editorSettings;
 };
@@ -571,6 +573,7 @@ export default connect((state: AppState) => {
 		shortenInternalIds: Platform.OS === 'android' && state.settings['fork.shortenInternalIds'],
 		directOpenLinks: Platform.OS === 'android' && state.settings['fork.directOpenLinks'],
 		spaceAfterInternalLink: Platform.OS === 'android' && state.settings['fork.spaceAfterInternalLink'],
+		deleteWastebasketTaskLine: Platform.OS === 'android' && state.settings['fork.deleteWastebasketTaskLine'],
 		showEditorBacklinks: Platform.OS === 'android' && state.settings['fork.showEditorBacklinks'],
 		playAudioInEditor: Platform.OS === 'android' && state.settings['fork.playAudioInEditor'],
 	};
