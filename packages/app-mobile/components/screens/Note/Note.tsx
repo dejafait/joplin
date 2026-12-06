@@ -106,6 +106,7 @@ interface NoteNavigation {
 
 interface Props extends BaseProps {
 	showSelectTitle?: boolean;
+	startAtFirstLineEnd?: boolean;
 	showRenameToW?: boolean;
 	enableTitleHistory?: boolean;
 	spaceAfterTitleShortcut?: boolean;
@@ -1863,6 +1864,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				} else {
 					const editorStyle = this.styles().bodyTextInput;
 					const globalSearch = SearchEngine.instance().createQueryFromTerms(this.props.highlightedWords);
+					const startOnFirstLine = Platform.OS === 'android' && this.props.startAtFirstLineEnd && !this.props.noteHash && !this.refreshKey && !this.props.provisionalNoteIds.includes(this.props.noteId);
+					const firstLineEnd = (note.body ?? '').split('\n', 1)[0].length;
 
 					bodyComponent = <NoteEditor
 						ref={this.editorRef}
@@ -1870,7 +1873,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 						noteId={this.props.noteId}
 						noteHash={this.props.noteHash}
 						initialText={note.body}
-						initialSelection={this.selection}
+						initialSelection={startOnFirstLine ? { start: firstLineEnd, end: firstLineEnd } : this.selection}
 						markupLanguage={this.state.note.markup_language}
 						globalSearch={globalSearch}
 						onChange={this.onMarkdownEditorTextChange}
@@ -2111,6 +2114,7 @@ const NoteScreen = connect((state: AppState) => {
 		toolbarEnabled: state.settings['editor.mobile.toolbarEnabled'],
 		ftsEnabled: state.settings['db.ftsEnabled'],
 		showSelectTitle: state.settings['fork.showSelectTitle'],
+		startAtFirstLineEnd: state.settings['fork.startAtFirstLineEnd'],
 		showRenameToW: state.settings['fork.showRenameToW'],
 		enableTitleHistory: state.settings['fork.enableTitleHistory'],
 		spaceAfterTitleShortcut: state.settings['fork.spaceAfterTitleShortcut'],
