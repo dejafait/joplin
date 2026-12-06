@@ -24,8 +24,20 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Paginated Android note lists](docs/fork-features/mobile-note-list-pagination.md)
 
+- [Mobile: Bubble up a note](docs/fork-features/mobile-bubble-up.md)
+- [Mobile: Mark empty notes](docs/fork-features/mobile-empty-note-indicator.md)
+- [Mobile: Separate the i → > title shortcut](docs/fork-features/mobile-title-shortcut-space.md)
+- [Mobile: Select the whole note title](docs/fork-features/mobile-select-title.md)
+- [Mobile: Rename a note to w](docs/fork-features/mobile-rename-to-w.md)
+- [Mobile: Undo and redo title changes](docs/fork-features/mobile-title-history.md)
+- [Mobile: Drag to reorder the editor toolbar](docs/fork-features/mobile-toolbar-drag.md)
+- [Mobile: Display compact internal link UUIDs](docs/fork-features/mobile-link-uuid.md)
+- [Mobile: Separate newly inserted internal links](docs/fork-features/mobile-link-space.md)
+- [Mobile: Open Markdown links with one tap](docs/fork-features/mobile-editor-open-link.md)
+- [Mobile: Distinguish Android builds in the launcher](docs/fork-features/mobile-launcher-labels.md)
+
 ## Builds
 
-Current Android source version: `3.7.14-rc2` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. The [RC7 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc7) includes both signed Android APKs.
+Current Android source version: `3.7.14-rc3` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. The [RC7 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc7) includes both signed Android APKs.
 
 See [upstream documentation](https://joplinapp.org/help/) for general Joplin usage.

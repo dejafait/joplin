@@ -1,3 +1,4 @@
+import applyTitleShortcutSpace from './applyTitleShortcutSpace';
 import AsyncActionQueue from '@joplin/lib/AsyncActionQueue';
 import uuid from '@joplin/lib/uuid';
 import Setting from '@joplin/lib/models/Setting';
@@ -73,7 +74,7 @@ import { defaultWindowId, HighlightedWord } from '@joplin/lib/reducer';
 import useVisiblePluginEditorViewIds from '@joplin/lib/hooks/plugins/useVisiblePluginEditorViewIds';
 import { SelectionRange } from '../../../contentScripts/markdownEditorBundle/types';
 import { EditorType } from '../../NoteEditor/types';
-import { IconButton } from 'react-native-paper';
+import { Button, IconButton } from 'react-native-paper';
 import { writeTextToCacheFile } from '../../../utils/ShareUtils';
 import shareFile from '../../../utils/shareFile';
 import NotePositionService from '@joplin/lib/services/NotePositionService';
@@ -102,6 +103,10 @@ interface NoteNavigation {
 }
 
 interface Props extends BaseProps {
+	showSelectTitle?: boolean;
+	showRenameToW?: boolean;
+	enableTitleHistory?: boolean;
+	spaceAfterTitleShortcut?: boolean;
 	windowId: string;
 	provisionalNoteIds: string[];
 	navigation: NoteNavigation;
@@ -183,6 +188,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	private navHandler: OnNavigateCallback;
 	private backHandler: ()=> Promise<boolean>;
 	private undoRedoService_: UndoRedoService;
+	private titleHistory = { noteId: '', undo: [] as string[], redo: [] as string[] };
 	private noteTagDialog_closeRequested: ()=> void;
 	private refreshResource: (resource: ResourceEntity, noteBody?: string)=> Promise<void>;
 	private selection: SelectionRange;
@@ -284,6 +290,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		};
 
 		this.backHandler = async () => {
+			Keyboard.dismiss();
 
 			if (this.isModified()) {
 				await this.saveNoteButton_press();
@@ -296,7 +303,6 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			}
 
 			if (this.state.mode === 'edit') {
-				Keyboard.dismiss();
 				await this.undoRedoService_.reset();
 			}
 
@@ -796,13 +802,48 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		this.setState({ reloadInProgress: false });
 	};
 
-	private title_changeText(text: string) {
+	private currentTitleHistory() {
+		if (this.titleHistory.noteId !== this.props.noteId) {
+			this.titleHistory = { noteId: this.props.noteId, undo: [], redo: [] };
+		}
+		return this.titleHistory;
+	}
+
+	private title_changeText(text: string, recordHistory = true) {
 		if (this.reloadInProgress_) return;
-		let newText = text;
-		newText = text.replace(/(\r\n|\n|\r)/gm, ' ');
+		const newText = text.replace(/(\r\n|\n|\r)/gm, ' ');
+		const currentTitle = this.state.note.title ?? '';
+		if (currentTitle === newText) return;
+		if (recordHistory && this.props.enableTitleHistory && Platform.OS === 'android') {
+			const history = this.currentTitleHistory();
+			history.undo.push(currentTitle);
+			if (history.undo.length > 100) history.undo.shift();
+			history.redo = [];
+		}
 		shared.noteComponent_change(this, 'title', newText);
 		this.setState({ newAndNoTitleChangeNoteId: null });
 	}
+
+	private onTitleInputChange = (value: string) => {
+		const previous = this.state.note.title ?? '';
+		const title = Platform.OS === 'android' && this.props.spaceAfterTitleShortcut ? applyTitleShortcutSpace(previous, value) : value;
+		this.title_changeText(title);
+	};
+
+	private changeTitleHistory = (direction: 'undo' | 'redo') => {
+		const history = this.currentTitleHistory();
+		const previousTitle = history[direction].pop();
+		if (previousTitle === undefined) return;
+		history[direction === 'undo' ? 'redo' : 'undo'].push(this.state.note.title ?? '');
+		this.title_changeText(previousTitle, false);
+	};
+
+	private selectTitle = () => {
+		const input = this.titleTextFieldRef.current;
+		if (!input) return;
+		focus('Note::selectTitle', input);
+		input.setNativeProps({ selection: { start: 0, end: (this.state.note.title ?? '').length } });
+	};
 
 	private emitEditorPluginUpdate_() {
 		this.editorPluginHandler_.emitUpdate({
@@ -963,6 +1004,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	public async attachFile(
 		pickerResponse: PickerResponse,
 		fileType: string,
+		inlineRecording = false,
 	): Promise<ResourceEntity|null> {
 		logger.debug('Attaching file:', pickerResponse?.uri);
 		if (!pickerResponse) {
@@ -1037,7 +1079,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		resource = await Resource.save(resource, { isNew: true });
 
 		const resourceTag = Resource.markupTag(resource, this.state.note.markup_language);
-		const newNote = await this.insertText(resourceTag, { newLine: true });
+		const newNote = await this.insertText(inlineRecording ? `${resourceTag} ` : resourceTag, { newLine: !inlineRecording });
 
 		void this.refreshResource(resource, newNote.body);
 
@@ -1641,7 +1683,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	}
 
 	private audioRecordingDialog_onFile = (file: PickerResponse) => {
-		return this.attachFile(file, 'audio');
+		return this.attachFile(file, 'audio', true);
 	};
 
 	private audioRecorderDialog_onDismiss = () => {
@@ -1864,14 +1906,20 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					readOnly={false}
 				/>
 				{isTodo && <Checkbox style={this.styles().checkbox} checked={!!Number(note.todo_completed)} onChange={this.todoCheckbox_change} />}
+				{Platform.OS === 'android' && this.props.enableTitleHistory && this.state.mode === 'edit' && !this.state.readOnly && !this.state.reloadInProgress && <>
+					<IconButton icon='undo' accessibilityLabel={_('Undo title change')} disabled={!this.currentTitleHistory().undo.length} onPress={() => this.changeTitleHistory('undo')} />
+					<IconButton icon='redo' accessibilityLabel={_('Redo title change')} disabled={!this.currentTitleHistory().redo.length} onPress={() => this.changeTitleHistory('redo')} />
+				</>}
 				<TextInput
 					key={this.state.multiline ? 'multiLine' : 'singleLine'}
 					ref={this.titleTextFieldRef}
 					underlineColorAndroid="#ffffff00"
 					autoCapitalize="sentences"
+					autoCorrect={true}
+					autoFocus={Platform.OS === 'android' && this.state.mode === 'edit' && !this.state.readOnly && this.props.provisionalNoteIds.includes(this.props.noteId)}
 					style={this.styles().titleTextInput}
 					value={note.title}
-					onChangeText={this.title_changeText}
+					onChangeText={this.onTitleInputChange}
 					selectionColor={theme.textSelectionColor}
 					keyboardAppearance={theme.keyboardAppearance}
 					placeholder={_('Add title')}
@@ -1880,6 +1928,11 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					multiline={this.state.multiline}
 					submitBehavior = "blurAndSubmit"
 				/>
+				{Platform.OS === 'android' && this.state.mode === 'edit' && !this.state.readOnly && !this.state.reloadInProgress && <>
+					{this.props.showSelectTitle && <Button compact onPress={this.selectTitle}>{_('Select title')}</Button>}
+					{this.props.showSelectTitle && this.props.showRenameToW && <View style={{ width: 12 }}/> }
+					{this.props.showRenameToW && <Button compact onPress={() => this.title_changeText('w')}>{_('Rename to w')}</Button>}
+				</>}
 				{ titleToggleButton }
 			</View>
 		);
@@ -1998,6 +2051,10 @@ const NoteScreen = connect((state: AppState) => {
 		viewerFontSize: state.settings['style.viewer.fontSize'],
 		toolbarEnabled: state.settings['editor.mobile.toolbarEnabled'],
 		ftsEnabled: state.settings['db.ftsEnabled'],
+		showSelectTitle: state.settings['fork.showSelectTitle'],
+		showRenameToW: state.settings['fork.showRenameToW'],
+		enableTitleHistory: state.settings['fork.enableTitleHistory'],
+		spaceAfterTitleShortcut: state.settings['fork.spaceAfterTitleShortcut'],
 		sharedData: state.sharedData,
 		showSideMenu: state.showSideMenu,
 		provisionalNoteIds: state.provisionalNoteIds,

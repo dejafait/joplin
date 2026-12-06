@@ -69,6 +69,9 @@ interface Props {
 	editorImageRendering: boolean;
 	preserveTrailingWhitespace?: boolean;
 	renderTableOfContents?: boolean;
+	shortenInternalIds?: boolean;
+	directOpenLinks?: boolean;
+	spaceAfterInternalLink?: boolean;
 	showEditorBacklinks?: boolean;
 	playAudioInEditor?: boolean;
 	editorTableEditing: boolean;
@@ -288,11 +291,32 @@ const useEditorSettings = (props: Props) => {
 	const inlineRenderingEnabled = props.editorInlineRendering && (!screenReaderEnabled || Platform.OS === 'web');
 
 	const editorBacklinks = useEditorBacklinks(props.noteId, !!props.showEditorBacklinks && props.mode === EditorType.Markdown);
-	const editorAudioResources = useMemo(() => props.playAudioInEditor && props.mode === EditorType.Markdown ?
+	const editorAudioIds = useMemo(() => props.playAudioInEditor && props.mode === EditorType.Markdown ?
 		Object.entries(props.noteResources ?? {}).filter(([, info]) => (
 			info.item?.mime?.startsWith('audio/') && info.item.encryption_blob_encrypted !== 1 &&
 			info.localState?.fetch_status === Resource.FETCH_STATUS_DONE
 		)).map(([id]) => id) : undefined, [props.playAudioInEditor, props.mode, props.noteResources]);
+	const [editorAudioResources, setEditorAudioResources] = useState<{ id: string; size: number }[]>();
+	useEffect(() => {
+		let current = true;
+		if (!editorAudioIds) {
+			setEditorAudioResources(undefined);
+			return undefined;
+		}
+		const loadAudioResources = async () => {
+			try {
+				const resources = await Promise.all(editorAudioIds.map(async id => {
+					const resource = await Resource.load(id);
+					return { id, size: resource?.size ?? 0 };
+				}));
+				if (current) setEditorAudioResources(resources);
+			} catch {
+				if (current) setEditorAudioResources(editorAudioIds.map(id => ({ id, size: 0 })));
+			}
+		};
+		void loadAudioResources();
+		return () => { current = false; };
+	}, [editorAudioIds]);
 	const editorSettings: EditorSettings = useMemo(() => ({
 		themeData: editorTheme(props.themeId),
 		markdownMarkEnabled: Setting.value('markdown.plugin.mark'),
@@ -304,6 +328,9 @@ const useEditorSettings = (props: Props) => {
 		imageRenderingEnabled: props.editorImageRendering,
 		preserveTrailingWhitespace: props.preserveTrailingWhitespace,
 		renderTableOfContents: props.renderTableOfContents,
+		shortenInternalIds: props.shortenInternalIds,
+		directOpenLinks: props.directOpenLinks,
+		spaceAfterInternalLink: props.spaceAfterInternalLink,
 		editorBacklinks,
 		editorAudioResources,
 		language: props.markupLanguage === MarkupLanguage.Html ? EditorLanguageType.Html : EditorLanguageType.Markdown,
@@ -324,7 +351,7 @@ const useEditorSettings = (props: Props) => {
 		indentWithTabs: true,
 
 		editorLabel: _('Markdown editor'),
-	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, editorBacklinks, editorAudioResources]);
+	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, props.shortenInternalIds, props.directOpenLinks, props.spaceAfterInternalLink, editorBacklinks, editorAudioResources]);
 
 	return editorSettings;
 };
@@ -541,6 +568,9 @@ export default connect((state: AppState) => {
 		editorImageRendering: state.settings['editor.imageRendering'],
 		preserveTrailingWhitespace: Platform.OS === 'android' && state.settings['fork.preserveTrailingWhitespace'],
 		renderTableOfContents: Platform.OS === 'android' && state.settings['fork.renderEditorToc'],
+		shortenInternalIds: Platform.OS === 'android' && state.settings['fork.shortenInternalIds'],
+		directOpenLinks: Platform.OS === 'android' && state.settings['fork.directOpenLinks'],
+		spaceAfterInternalLink: Platform.OS === 'android' && state.settings['fork.spaceAfterInternalLink'],
 		showEditorBacklinks: Platform.OS === 'android' && state.settings['fork.showEditorBacklinks'],
 		playAudioInEditor: Platform.OS === 'android' && state.settings['fork.playAudioInEditor'],
 	};

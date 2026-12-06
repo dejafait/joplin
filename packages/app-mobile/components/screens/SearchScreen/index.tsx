@@ -98,6 +98,8 @@ const SearchScreenComponent: React.FC<Props> = props => {
 				}}
 				showSideMenuButton={false}
 				showSearchButton={false}
+				showVersionAfterTitle={true}
+				showQuickSync={true}
 			/>
 			<View style={styles.body}>
 				<SearchBar

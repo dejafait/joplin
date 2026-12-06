@@ -222,8 +222,11 @@ export interface EditorSettings {
 	inlineRenderingEnabled: boolean;
 	preserveTrailingWhitespace?: boolean;
 	renderTableOfContents?: boolean;
+	shortenInternalIds?: boolean;
+	directOpenLinks?: boolean;
+	spaceAfterInternalLink?: boolean;
 	editorBacklinks?: readonly { id: string; title: string }[];
-	editorAudioResources?: readonly string[];
+	editorAudioResources?: readonly { id: string; size: number }[];
 	tableEditingEnabled: boolean;
 	imageRenderingEnabled: boolean;
 	readOnly: boolean;

@@ -115,14 +115,36 @@ interface ScreenHeaderProps {
 }
 
 interface ScreenHeaderState {
+	syncFeedback: 'pending' | 'done' | null;
 }
 
 class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeaderState> {
+	private syncFeedbackTimeout: ReturnType<typeof setTimeout>;
 	private cachedStyles: Record<number, ReturnType<typeof StyleSheet.create>>;
 	public constructor(props: ScreenHeaderProps) {
 		super(props);
 		this.cachedStyles = {};
+		this.state = { syncFeedback: null };
 	}
+
+	public componentDidUpdate(previousProps: ScreenHeaderProps) {
+		if (this.props.syncStarted) clearTimeout(this.syncFeedbackTimeout);
+		if (previousProps.syncStarted && !this.props.syncStarted && this.state.syncFeedback === 'pending') {
+			this.setState({ syncFeedback: 'done' });
+			this.syncFeedbackTimeout = setTimeout(() => this.setState({ syncFeedback: null }), 3000);
+		}
+	}
+
+	public componentWillUnmount() {
+		clearTimeout(this.syncFeedbackTimeout);
+	}
+
+	private onQuickSyncPress = () => {
+		clearTimeout(this.syncFeedbackTimeout);
+		this.setState({ syncFeedback: 'pending' });
+		this.syncFeedbackTimeout = setTimeout(() => this.setState({ syncFeedback: null }), 5000);
+		void reg.scheduleSync(0);
+	};
 
 	private styles() {
 		const themeId = this.props.themeId;
@@ -741,13 +763,13 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{this.props.forkQuickSync && this.props.showQuickSync && !this.props.noteSelectionEnabled && (
 				<IconButton
 					themeId={themeId}
-					iconName='ionicon sync-outline'
+					iconName={this.props.syncStarted || this.state.syncFeedback === 'pending' ? 'material pickaxe' : this.state.syncFeedback === 'done' ? 'ionicon checkmark' : 'ionicon sync-outline'}
 					iconStyle={this.styles().viewToggleIcon}
 					containerStyle={{ padding: 0 }}
 					contentWrapperStyle={this.styles().viewToggleButton}
 					description={_('Synchronise')}
-					disabled={this.props.syncStarted}
-					onPress={() => { void reg.scheduleSync(0); }}
+					disabled={this.props.syncStarted || this.state.syncFeedback === 'pending'}
+					onPress={this.onQuickSyncPress}
 				/>
 			)}
 			{searchButtonComp}
