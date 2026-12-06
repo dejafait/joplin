@@ -8,7 +8,7 @@ import checkPermissions from '../../../utils/checkPermissions';
 import NoteEditor from '../../NoteEditor/NoteEditor';
 import { EditorControl } from '../../NoteEditor/types';
 import * as React from 'react';
-import { Keyboard, View, TextInput, StyleSheet, Linking, Share, NativeSyntheticEvent, useWindowDimensions } from 'react-native';
+import { Keyboard, Pressable, Text, View, TextInput, StyleSheet, Linking, Share, NativeSyntheticEvent, useWindowDimensions } from 'react-native';
 import { Platform, PermissionsAndroid } from 'react-native';
 import { connect } from 'react-redux';
 import Note from '@joplin/lib/models/Note';
@@ -128,6 +128,7 @@ interface Props extends BaseProps {
 }
 
 interface ComponentProps extends Props {
+	showSelectTitle?: boolean;
 	dialogs: DialogControl;
 	showBubbleUp?: boolean;
 	visibleEditorPluginIds: string[];
@@ -824,6 +825,16 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		shared.noteComponent_change(this, 'title', newText);
 		this.setState({ newAndNoTitleChangeNoteId: null });
 	}
+
+	private selectTitle = () => {
+		const input = this.titleTextFieldRef.current;
+		if (!input) return;
+		focus('Note::selectTitle', input);
+		requestAnimationFrame(() => {
+			if (this.titleTextFieldRef.current !== input || !input.isFocused()) return;
+			input.setSelection(0, (this.state.note.title ?? '').length);
+		});
+	};
 
 	private emitEditorPluginUpdate_() {
 		this.editorPluginHandler_.emitUpdate({
@@ -1861,6 +1872,17 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				style={{ width: 30, height: 30, alignSelf: 'center' }}
 			/>;
 
+		const titleActionStyle = {
+			alignSelf: 'center' as const,
+			borderColor: theme.color,
+			borderRadius: 4,
+			borderWidth: 1,
+			marginLeft: 3,
+			paddingHorizontal: 5,
+			minWidth: 40,
+			alignItems: 'center' as const,
+		};
+		const titleActionTextStyle = { color: theme.color, fontSize: theme.fontSize * 2 };
 		const titleComp = (
 			<View
 				style={titleContainerStyle}
@@ -1904,6 +1926,9 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					multiline={this.state.multiline}
 					submitBehavior = "blurAndSubmit"
 				/>
+				{Platform.OS === 'android' && this.state.mode === 'edit' && !this.state.readOnly && !this.state.reloadInProgress && <>
+					{this.props.showSelectTitle && <Pressable accessibilityRole='button' accessibilityLabel={_('Select title')} style={titleActionStyle} onPress={this.selectTitle}><Text style={titleActionTextStyle}>S</Text></Pressable>}
+				</>}
 				{ titleToggleButton }
 				{Platform.OS === 'android' && this.props.showBubbleUp && !this.state.readOnly && !this.state.reloadInProgress && note.id && (
 					<NoteBubbleUpButton noteId={note.id} themeId={this.props.themeId} dispatch={this.props.dispatch} />
@@ -2030,6 +2055,7 @@ const NoteScreen = connect((state: AppState) => {
 		sharedData: state.sharedData,
 		showSideMenu: state.showSideMenu,
 		provisionalNoteIds: state.provisionalNoteIds,
+		showSelectTitle: state.settings['fork.showSelectTitle'],
 		highlightedWords: state.highlightedWords,
 		plugins: state.pluginService.plugins,
 		pluginHtmlContents: state.pluginService.pluginHtmlContents,
