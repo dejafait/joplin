@@ -259,6 +259,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Open editor links with one tap'),
 		},
+		'fork.spaceAfterInternalLink': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Insert a space after internal links'),
+		},
 		'fork.selectedNoteColor': {
 			value: '#D4D4D4',
 			type: SettingItemType.String,

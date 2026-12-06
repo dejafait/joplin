@@ -44,6 +44,8 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Mobile: Open Markdown links with one tap](docs/fork-features/mobile-editor-open-link.md)
 
+- [Mobile: Separate newly inserted internal links](docs/fork-features/mobile-link-space.md)
+
 ## Builds
 
 Current Android source version: `3.7.14-rc1` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. The [RC7 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc7) includes both signed Android APKs.
