@@ -320,6 +320,7 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 					showNotebookNoteCount={this.props.notesParentType === 'Folder'}
 					countFolderId={this.props.notesParentType === 'SmartFilter' && this.props.selectedSmartFilterId === ALL_NOTES_FILTER_ID ? ALL_NOTES_FILTER_ID : undefined}
 					showBackButton={false}
+					showQuickSync={true}
 					sortButton_press={this.sortButton_press}
 					folderPickerOptions={this.folderPickerOptions()}
 					showSearchButton={true}
