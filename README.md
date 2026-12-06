@@ -8,6 +8,7 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Mobile: notebook note counts in the sidebar and selected-notebook header](docs/fork-features/mobile-notebook-note-counts.md)
 - [Mobile: Fork settings section](docs/fork-features/mobile-fork-settings.md)
+- [Mobile: version in the notes header](docs/fork-features/mobile-fork-version.md)
 
 ## Builds
 

@@ -90,6 +90,7 @@ const SearchScreenComponent: React.FC<Props> = props => {
 	return (
 		<AccessibleView style={styles.rootStyle} inert={!props.visible}>
 			<ScreenHeader
+				showVersionAfterTitle
 				title={_('Search')}
 				folderPickerOptions={{
 					visible: props.noteSelectionEnabled,

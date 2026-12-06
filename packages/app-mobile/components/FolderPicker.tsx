@@ -21,6 +21,7 @@ interface FolderPickerProps {
 	darkText?: boolean;
 	themeId?: number;
 	coverableChildrenRight?: ReactElement|ReactElement[];
+	secondaryHeaderLabel?: ReactElement;
 	onNewFolder?: (title: string)=> void;
 }
 
@@ -35,6 +36,7 @@ const FolderPicker: FunctionComponent<FolderPickerProps> = ({
 	showFolderCounts = false,
 	darkText,
 	coverableChildrenRight,
+	secondaryHeaderLabel,
 	onNewFolder,
 	themeId,
 }) => {
@@ -87,6 +89,7 @@ const FolderPicker: FunctionComponent<FolderPickerProps> = ({
 			labelTransform="trim"
 			selectedValue={selectedFolderId || ''}
 			coverableChildrenRight={coverableChildrenRight}
+			secondaryHeaderLabel={secondaryHeaderLabel}
 			itemListStyle={{
 				backgroundColor: theme.backgroundColor,
 			}}
