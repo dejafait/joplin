@@ -276,7 +276,7 @@ const createEditor = (
 				drawSelection(),
 				(settings.themeData.isDesktop ? ctrlClickLinksExtension : followLinkTooltip)(link => {
 					props.onEvent({ kind: EditorEventType.FollowLink, link });
-				}),
+				}, settings.shortenInternalIds),
 				ctrlClickCheckboxExtension(),
 
 				highlightSpecialChars(),

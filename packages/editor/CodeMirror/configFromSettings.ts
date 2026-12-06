@@ -21,7 +21,18 @@ import highlightActiveLineExtension from './extensions/highlightActiveLineExtens
 import renderBlockImages from './extensions/rendering/renderBlockImages';
 import renderTableOfContents from './extensions/rendering/renderTableOfContents';
 import renderEditorBacklinks from './extensions/rendering/renderEditorBacklinks';
+import { androidLinkDecorations } from './extensions/links/androidMarkdownLinkTools';
 import renderEditorAudio from './extensions/rendering/renderEditorAudio';
+
+const deleteResourceIdBackward = (view: EditorView) => {
+	const { doc, selection } = view.state;
+	const { head, empty } = selection.main;
+	if (!empty || selection.ranges.length !== 1) return false;
+	const linkPrefixAndId = doc.sliceString(Math.max(0, head - 36), head);
+	if (!/\]\(:\/[\da-f]{32}$/i.test(linkPrefixAndId)) return false;
+	view.dispatch({ changes: { from: head - 32, to: head }, userEvent: 'delete.backward' });
+	return true;
+};
 
 const closingFencedBlock = StateField.define<boolean>({
 	create: () => false,
@@ -71,6 +82,9 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 					}
 					return { closeBrackets: { brackets: openingBrackets } };
 				}),
+				...(settings.deleteResourceIdOnBackspace ? [keymap.of([
+					{ key: 'Backspace', run: deleteResourceIdBackward },
+				])] : []),
 				keymap.of(settings.autocompleteMarkup ? [
 					{ key: 'Enter', run: view => insertNewlineContinueMarkup(view, settings.preserveTrailingWhitespace) },
 					{ key: 'Backspace', run: deleteMarkupBackward },
@@ -123,6 +137,9 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 		extensions.push(renderTables(context));
 	}
 
+	if (settings.shortenInternalIds && settings.language === EditorLanguageType.Markdown) {
+		extensions.push(androidLinkDecorations());
+	}
 	if (settings.editorAudioResources?.length && settings.language === EditorLanguageType.Markdown) {
 		extensions.push(renderEditorAudio(settings.editorAudioResources, context));
 	}
