@@ -74,6 +74,7 @@ import useVisiblePluginEditorViewIds from '@joplin/lib/hooks/plugins/useVisibleP
 import { SelectionRange } from '../../../contentScripts/markdownEditorBundle/types';
 import { EditorType } from '../../NoteEditor/types';
 import { IconButton } from 'react-native-paper';
+import Icon from '../../Icon';
 import { writeTextToCacheFile } from '../../../utils/ShareUtils';
 import shareFile from '../../../utils/shareFile';
 import NotePositionService from '@joplin/lib/services/NotePositionService';
@@ -129,6 +130,7 @@ interface Props extends BaseProps {
 interface ComponentProps extends Props {
 	showSelectTitle?: boolean;
 	showRenameToW?: boolean;
+	enableTitleHistory?: boolean;
 	dialogs: DialogControl;
 	visibleEditorPluginIds: string[];
 	lowVerticalSpace: boolean;
@@ -185,6 +187,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	private navHandler: OnNavigateCallback;
 	private backHandler: ()=> Promise<boolean>;
 	private undoRedoService_: UndoRedoService;
+	private titleHistory = { noteId: '', undo: [] as string[], redo: [] as string[] };
 	private noteTagDialog_closeRequested: ()=> void;
 	private refreshResource: (resource: ResourceEntity, noteBody?: string)=> Promise<void>;
 	private selection: SelectionRange;
@@ -798,13 +801,35 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		this.setState({ reloadInProgress: false });
 	};
 
-	private title_changeText(text: string) {
+	private currentTitleHistory() {
+		if (this.titleHistory.noteId !== this.props.noteId) {
+			this.titleHistory = { noteId: this.props.noteId, undo: [], redo: [] };
+		}
+		return this.titleHistory;
+	}
+
+	private title_changeText(text: string, recordHistory = true) {
 		if (this.reloadInProgress_) return;
-		let newText = text;
-		newText = text.replace(/(\r\n|\n|\r)/gm, ' ');
+		const newText = text.replace(/(\r\n|\n|\r)/gm, ' ');
+		const currentTitle = this.state.note.title ?? '';
+		if (currentTitle === newText) return;
+		if (recordHistory && this.props.enableTitleHistory && Platform.OS === 'android') {
+			const history = this.currentTitleHistory();
+			history.undo.push(currentTitle);
+			if (history.undo.length > 100) history.undo.shift();
+			history.redo = [];
+		}
 		shared.noteComponent_change(this, 'title', newText);
 		this.setState({ newAndNoTitleChangeNoteId: null });
 	}
+
+	private changeTitleHistory = (direction: 'undo' | 'redo') => {
+		const history = this.currentTitleHistory();
+		const previousTitle = history[direction].pop();
+		if (previousTitle === undefined) return;
+		history[direction === 'undo' ? 'redo' : 'undo'].push(this.state.note.title ?? '');
+		this.title_changeText(previousTitle, false);
+	};
 
 	private selectTitle = () => {
 		const input = this.titleTextFieldRef.current;
@@ -1852,6 +1877,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				style={{ width: 30, height: 30, alignSelf: 'center' }}
 			/>;
 
+		const canUndoTitle = this.currentTitleHistory().undo.length > 0;
+		const canRedoTitle = this.currentTitleHistory().redo.length > 0;
 		const titleActionStyle = {
 			alignSelf: 'center' as const,
 			borderColor: theme.color,
@@ -1886,6 +1913,14 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					readOnly={false}
 				/>
 				{isTodo && <Checkbox style={this.styles().checkbox} checked={!!Number(note.todo_completed)} onChange={this.todoCheckbox_change} />}
+				{Platform.OS === 'android' && this.props.enableTitleHistory && this.state.mode === 'edit' && !this.state.readOnly && !this.state.reloadInProgress && <>
+					{(canUndoTitle || canRedoTitle) && <Pressable accessibilityRole='button' accessibilityLabel={_('Undo title change')} disabled={!canUndoTitle} onPress={() => this.changeTitleHistory('undo')} style={{ alignSelf: 'center' }}>
+						<Icon name='ionicon arrow-undo-circle-sharp' style={{ fontSize: theme.fontSize * 1.5, color: '#000', backgroundColor: '#fff', borderRadius: theme.fontSize, opacity: canUndoTitle ? 1 : 0.25 }} accessibilityLabel={null}/>
+					</Pressable>}
+					{canRedoTitle && <Pressable accessibilityRole='button' accessibilityLabel={_('Redo title change')} onPress={() => this.changeTitleHistory('redo')} style={{ alignSelf: 'center' }}>
+						<Icon name='ionicon arrow-redo-circle-sharp' style={{ fontSize: theme.fontSize * 1.5, color: '#000', backgroundColor: '#fff', borderRadius: theme.fontSize }} accessibilityLabel={null}/>
+					</Pressable>}
+				</>}
 				<TextInput
 					key={this.state.multiline ? 'multiLine' : 'singleLine'}
 					ref={this.titleTextFieldRef}
@@ -2030,6 +2065,7 @@ const NoteScreen = connect((state: AppState) => {
 		provisionalNoteIds: state.provisionalNoteIds,
 		showSelectTitle: state.settings['fork.showSelectTitle'],
 		showRenameToW: state.settings['fork.showRenameToW'],
+		enableTitleHistory: state.settings['fork.enableTitleHistory'],
 		highlightedWords: state.highlightedWords,
 		plugins: state.pluginService.plugins,
 		pluginHtmlContents: state.pluginService.pluginHtmlContents,
