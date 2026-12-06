@@ -36,6 +36,7 @@ interface DropdownProps {
 	// Avoids abrupt size transitions that would be caused by externally resizing the space
 	// available for the dropdown on open/close.
 	coverableChildrenRight?: ReactElement[]|ReactElement;
+	secondaryHeaderLabel?: ReactElement;
 }
 
 const Dropdown: React.FC<DropdownProps> = props => {
@@ -83,6 +84,7 @@ const Dropdown: React.FC<DropdownProps> = props => {
 		}
 	}, [props.items, props.selectedValue]);
 
+	const prioritizeNotebook = !!props.secondaryHeaderLabel && !listVisible && headerLayout.width < 480;
 	const items = props.items;
 	const { styles, dropdownWidth, itemHeight } = useStyles({
 		itemCount: items.length,
@@ -146,24 +148,27 @@ const Dropdown: React.FC<DropdownProps> = props => {
 				onLayout={updateHeaderCoordinates}
 				ref={headerRef}
 			>
-				<TouchableOpacity
-					style={styles.headerWrapper}
-					disabled={props.disabled}
-					onPress={onOpenList}
-					accessibilityRole='button'
-					accessibilityHint={[props.accessibilityHint, _('Opens dropdown')].join(' ')}
-				>
-					<Text ellipsizeMode="tail" numberOfLines={1} style={styles.header}>
-						{headerLabel}
-					</Text>
-					<Text
-						style={styles.headerArrow}
-						aria-hidden={true}
-						importantForAccessibility='no'
-						accessibilityElementsHidden={true}
-						accessibilityRole='image'
-					>{'▼'}</Text>
-				</TouchableOpacity>
+				<View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' }}>
+					<TouchableOpacity
+						style={[styles.headerWrapper, prioritizeNotebook && { flex: 0, flexShrink: 0, maxWidth: '100%' }]}
+						disabled={props.disabled}
+						onPress={onOpenList}
+						accessibilityRole='button'
+						accessibilityHint={[props.accessibilityHint, _('Opens dropdown')].join(' ')}
+					>
+						<Text ellipsizeMode="tail" numberOfLines={1} style={[styles.header, prioritizeNotebook && { flex: 0, flexShrink: 1 }]}>
+							{headerLabel}
+						</Text>
+						<Text
+							style={styles.headerArrow}
+							aria-hidden={true}
+							importantForAccessibility='no'
+							accessibilityElementsHidden={true}
+							accessibilityRole='image'
+						>{'▼'}</Text>
+					</TouchableOpacity>
+					{!listVisible && props.secondaryHeaderLabel && <View style={{ marginStart: 4, flexShrink: 1 }}>{props.secondaryHeaderLabel}</View>}
+				</View>
 				{listVisible ? null : props.coverableChildrenRight}
 			</View>
 			<Modal
