@@ -100,13 +100,13 @@ android {
         fork {
             dimension "distribution"
             applicationId "net.cozic.joplin.fork"
-            resValue "string", "app_name", "Joplin Fork"
+            resValue "string", "app_name", "Fork"
             manifestPlaceholders = [joplinScheme: "joplin-fork"]
         }
         preview {
             dimension "distribution"
             applicationId "net.cozic.joplin.fork.preview"
-            resValue "string", "app_name", "Joplin Fork Preview"
+            resValue "string", "app_name", "Preview"
             manifestPlaceholders = [joplinScheme: "joplin-fork-preview"]
         }
     }
