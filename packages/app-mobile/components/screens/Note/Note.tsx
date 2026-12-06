@@ -1,3 +1,4 @@
+import applyTitleShortcutSpace from './applyTitleShortcutSpace';
 import AsyncActionQueue from '@joplin/lib/AsyncActionQueue';
 import uuid from '@joplin/lib/uuid';
 import Setting from '@joplin/lib/models/Setting';
@@ -104,6 +105,10 @@ interface NoteNavigation {
 }
 
 interface Props extends BaseProps {
+	showSelectTitle?: boolean;
+	showRenameToW?: boolean;
+	enableTitleHistory?: boolean;
+	spaceAfterTitleShortcut?: boolean;
 	windowId: string;
 	provisionalNoteIds: string[];
 	navigation: NoteNavigation;
@@ -129,9 +134,6 @@ interface Props extends BaseProps {
 }
 
 interface ComponentProps extends Props {
-	showSelectTitle?: boolean;
-	showRenameToW?: boolean;
-	enableTitleHistory?: boolean;
 	dialogs: DialogControl;
 	showBubbleUp?: boolean;
 	visibleEditorPluginIds: string[];
@@ -844,6 +846,12 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		shared.noteComponent_change(this, 'title', newText);
 		this.setState({ newAndNoTitleChangeNoteId: null });
 	}
+
+	private onTitleInputChange = (value: string) => {
+		const previous = this.state.note.title ?? '';
+		const title = Platform.OS === 'android' && this.props.spaceAfterTitleShortcut ? applyTitleShortcutSpace(previous, value) : value;
+		this.title_changeText(title);
+	};
 
 	private changeTitleHistory = (direction: 'undo' | 'redo') => {
 		const history = this.currentTitleHistory();
@@ -1798,7 +1806,6 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				bodyComponent =
 					!note || (Platform.OS !== 'android' && !note.body.trim()) ? null : (
 						<NoteBodyViewer
-							noteId={note.id}
 							style={this.styles().noteBodyViewer}
 							paddingBottom={150}
 							noteId={note.id}
@@ -1963,10 +1970,11 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					ref={this.titleTextFieldRef}
 					underlineColorAndroid="#ffffff00"
 					autoCapitalize="sentences"
+					autoCorrect={true}
 					autoFocus={Platform.OS === 'android' && this.state.mode === 'edit' && !this.state.readOnly && this.props.provisionalNoteIds.includes(this.props.noteId)}
 					style={this.styles().titleTextInput}
 					value={note.title}
-					onChangeText={this.title_changeText}
+					onChangeText={this.onTitleInputChange}
 					selectionColor={theme.textSelectionColor}
 					keyboardAppearance={theme.keyboardAppearance}
 					placeholder={_('Add title')}
@@ -2102,12 +2110,13 @@ const NoteScreen = connect((state: AppState) => {
 		viewerFontSize: state.settings['style.viewer.fontSize'],
 		toolbarEnabled: state.settings['editor.mobile.toolbarEnabled'],
 		ftsEnabled: state.settings['db.ftsEnabled'],
-		sharedData: state.sharedData,
-		showSideMenu: state.showSideMenu,
-		provisionalNoteIds: state.provisionalNoteIds,
 		showSelectTitle: state.settings['fork.showSelectTitle'],
 		showRenameToW: state.settings['fork.showRenameToW'],
 		enableTitleHistory: state.settings['fork.enableTitleHistory'],
+		spaceAfterTitleShortcut: state.settings['fork.spaceAfterTitleShortcut'],
+		sharedData: state.sharedData,
+		showSideMenu: state.showSideMenu,
+		provisionalNoteIds: state.provisionalNoteIds,
 		highlightedWords: state.highlightedWords,
 		plugins: state.pluginService.plugins,
 		pluginHtmlContents: state.pluginService.pluginHtmlContents,
