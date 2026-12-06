@@ -1,3 +1,4 @@
+import useEditorBacklinks from '../../utils/hooks/useEditorBacklinks';
 import Setting from '@joplin/lib/models/Setting';
 import { themeStyle } from '@joplin/lib/theme';
 import EditLinkDialog from './EditLinkDialog';
@@ -67,6 +68,7 @@ interface Props {
 	editorImageRendering: boolean;
 	preserveTrailingWhitespace?: boolean;
 	renderTableOfContents?: boolean;
+	showEditorBacklinks?: boolean;
 	playAudioInEditor?: boolean;
 	editorTableEditing: boolean;
 	editorInlineRendering: boolean;
@@ -284,6 +286,7 @@ const useEditorSettings = (props: Props) => {
 	// to be enabled on web:
 	const inlineRenderingEnabled = props.editorInlineRendering && (!screenReaderEnabled || Platform.OS === 'web');
 
+	const editorBacklinks = useEditorBacklinks(props.noteId, !!props.showEditorBacklinks && props.mode === EditorType.Markdown);
 	const editorAudioIds = useMemo(() => props.playAudioInEditor && props.mode === EditorType.Markdown ?
 		Object.entries(props.noteResources ?? {}).filter(([, info]) => (
 			info.item?.mime?.startsWith('audio/') && info.item.encryption_blob_encrypted !== 1 &&
@@ -321,6 +324,7 @@ const useEditorSettings = (props: Props) => {
 		imageRenderingEnabled: props.editorImageRendering,
 		preserveTrailingWhitespace: props.preserveTrailingWhitespace,
 		renderTableOfContents: props.renderTableOfContents,
+		editorBacklinks,
 		editorAudioResources,
 		language: props.markupLanguage === MarkupLanguage.Html ? EditorLanguageType.Html : EditorLanguageType.Markdown,
 		useExternalSearch: true,
@@ -339,7 +343,7 @@ const useEditorSettings = (props: Props) => {
 		indentWithTabs: true,
 
 		editorLabel: _('Markdown editor'),
-	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, editorAudioResources]);
+	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, editorBacklinks, editorAudioResources]);
 
 	return editorSettings;
 };
@@ -555,6 +559,7 @@ export default connect((state: AppState) => {
 		editorImageRendering: state.settings['editor.imageRendering'],
 		preserveTrailingWhitespace: Platform.OS === 'android' && state.settings['fork.preserveTrailingWhitespace'],
 		renderTableOfContents: Platform.OS === 'android' && state.settings['fork.renderEditorToc'],
+		showEditorBacklinks: Platform.OS === 'android' && state.settings['fork.showEditorBacklinks'],
 		playAudioInEditor: Platform.OS === 'android' && state.settings['fork.playAudioInEditor'],
 	};
 }, null, null, { forwardRef: true })(NoteEditor);
