@@ -283,6 +283,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		};
 
 		this.backHandler = async () => {
+			Keyboard.dismiss();
 
 			if (this.isModified()) {
 				await this.saveNoteButton_press();
@@ -295,7 +296,6 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			}
 
 			if (this.state.mode === 'edit') {
-				Keyboard.dismiss();
 				await this.undoRedoService_.reset();
 			}
 
@@ -1870,6 +1870,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					ref={this.titleTextFieldRef}
 					underlineColorAndroid="#ffffff00"
 					autoCapitalize="sentences"
+					autoFocus={Platform.OS === 'android' && this.state.mode === 'edit' && !this.state.readOnly && this.props.provisionalNoteIds.includes(this.props.noteId)}
 					style={this.styles().titleTextInput}
 					value={note.title}
 					onChangeText={this.title_changeText}

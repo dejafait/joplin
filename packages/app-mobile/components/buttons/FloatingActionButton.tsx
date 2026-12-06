@@ -25,6 +25,7 @@ interface ActionButtonProps {
 
 	// If not given, an "add" button will be used.
 	mainButton: ButtonSpec;
+	leadingButton?: ButtonSpec;
 	dispatch: Dispatch;
 
 	menuContent?: MenuOption[];
@@ -98,6 +99,8 @@ const useStyles = ({ menuMarginBottom }: StylesProps) => {
 				position: 'absolute',
 				bottom: 10,
 				right: 10,
+				flexDirection: 'row',
+				gap: 8,
 			},
 			button: {
 				alignSelf: 'flex-end',
@@ -126,6 +129,7 @@ const FloatingActionButton = (props: ActionButtonProps) => {
 
 	const closedIcon = useIcon(props.mainButton?.icon ?? 'add');
 	const openIcon = useIcon('close');
+	const leadingIcon = useIcon(props.leadingButton?.icon ?? 'document-outline');
 
 	const label = props.mainButton?.label ?? _('Add new');
 
@@ -150,6 +154,7 @@ const FloatingActionButton = (props: ActionButtonProps) => {
 			ref={buttonContainerRef}
 			onLayout={onMenuContainerLayout}
 		>
+			{props.leadingButton && <FAB icon={leadingIcon} accessibilityLabel={props.leadingButton.label} onPress={props.leadingButton.onPress} />}
 			{menuButton}
 		</View>
 		{ props.menuContent && <BottomDrawerMenu
