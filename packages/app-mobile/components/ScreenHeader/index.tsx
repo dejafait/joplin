@@ -128,7 +128,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 	}
 
 	public componentDidUpdate(previousProps: ScreenHeaderProps) {
-		if (this.props.syncStarted) clearTimeout(this.syncFeedbackTimeout);
+		if (!previousProps.syncStarted && this.props.syncStarted && this.state.syncFeedback === 'pending') clearTimeout(this.syncFeedbackTimeout);
 		if (previousProps.syncStarted && !this.props.syncStarted && this.state.syncFeedback === 'pending') {
 			this.setState({ syncFeedback: 'done' });
 			this.syncFeedbackTimeout = setTimeout(() => this.setState({ syncFeedback: null }), 3000);
