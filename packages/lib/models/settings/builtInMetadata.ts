@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.playAudioInEditor': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Play attached audio in the Markdown editor'),
+		},
 		'fork.preserveTrailingWhitespace': {
 			value: true,
 			type: SettingItemType.Bool,
