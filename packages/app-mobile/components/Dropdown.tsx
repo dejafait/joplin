@@ -36,6 +36,7 @@ interface DropdownProps {
 	// Avoids abrupt size transitions that would be caused by externally resizing the space
 	// available for the dropdown on open/close.
 	coverableChildrenRight?: ReactElement[]|ReactElement;
+	secondaryHeaderLabel?: ReactElement;
 }
 
 const Dropdown: React.FC<DropdownProps> = props => {
@@ -146,24 +147,27 @@ const Dropdown: React.FC<DropdownProps> = props => {
 				onLayout={updateHeaderCoordinates}
 				ref={headerRef}
 			>
-				<TouchableOpacity
-					style={styles.headerWrapper}
-					disabled={props.disabled}
-					onPress={onOpenList}
-					accessibilityRole='button'
-					accessibilityHint={[props.accessibilityHint, _('Opens dropdown')].join(' ')}
-				>
-					<Text ellipsizeMode="tail" numberOfLines={1} style={styles.header}>
-						{headerLabel}
-					</Text>
-					<Text
-						style={styles.headerArrow}
-						aria-hidden={true}
-						importantForAccessibility='no'
-						accessibilityElementsHidden={true}
-						accessibilityRole='image'
-					>{'▼'}</Text>
-				</TouchableOpacity>
+				<View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' }}>
+					<TouchableOpacity
+						style={styles.headerWrapper}
+						disabled={props.disabled}
+						onPress={onOpenList}
+						accessibilityRole='button'
+						accessibilityHint={[props.accessibilityHint, _('Opens dropdown')].join(' ')}
+					>
+						<Text ellipsizeMode="tail" numberOfLines={1} style={styles.header}>
+							{headerLabel}
+						</Text>
+						<Text
+							style={styles.headerArrow}
+							aria-hidden={true}
+							importantForAccessibility='no'
+							accessibilityElementsHidden={true}
+							accessibilityRole='image'
+						>{'▼'}</Text>
+					</TouchableOpacity>
+					{listVisible ? null : props.secondaryHeaderLabel}
+				</View>
 				{listVisible ? null : props.coverableChildrenRight}
 			</View>
 			<Modal
