@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { connect } from 'react-redux';
-import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo, Platform } from 'react-native';
+import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo, Platform, Pressable } from 'react-native';
 import Checkbox from './Checkbox';
 import IconButton from './IconButton';
 import Icon from './Icon';
@@ -20,7 +20,7 @@ import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
 import NoteLockNote from '@joplin/lib/services/noteLock/NoteLockNote';
 import NoteLockSession from '@joplin/lib/services/noteLock/NoteLockSession';
 
-export const NoteBubbleUpButton = ({ noteId, themeId, dispatch }: { noteId: string; themeId: number; dispatch: Dispatch }) => {
+export const NoteBubbleUpButton = ({ noteId, themeId, dispatch, inTitle = false }: { noteId: string; themeId: number; dispatch: Dispatch; inTitle?: boolean }) => {
 	const bubbleUp = useCallback(async () => {
 		try {
 			const stored = await Note.load(noteId, { fields: ['id', 'is_locked', 'user_updated_time', 'encryption_applied'] });
@@ -33,11 +33,12 @@ export const NoteBubbleUpButton = ({ noteId, themeId, dispatch }: { noteId: stri
 		}
 	}, [noteId, dispatch]);
 
-	return <IconButton themeId={themeId} iconName='ionicon arrow-up-circle-outline' iconStyle={{ fontSize: themeStyle(themeId).icon.fontSize }} containerStyle={{ padding: 0, alignSelf: 'center' }} description={_('Bubble up note')} onPress={() => { void bubbleUp(); }} />;
+	return <IconButton themeId={themeId} iconName='ionicon arrow-up-circle-outline' iconStyle={{ fontSize: themeStyle(themeId).icon.fontSize, transform: [{ scale: inTitle ? 1.25 : 1.12 }] }} containerStyle={{ padding: 0, alignSelf: 'center', marginLeft: inTitle ? 6 : 0, marginRight: 4 }} description={_('Bubble up note')} onPress={() => { void bubbleUp(); }} />;
 };
 
 interface Props {
 	showBubbleUp?: boolean;
+	showTrashWShortcut?: boolean;
 	markEmptyNotes?: boolean;
 	defaultNoteBody?: string;
 	dispatch: Dispatch;
@@ -154,6 +155,18 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 		return () => { cancelled = true; };
 	}, [defaultNoteBody, markEmptyNotes, note?.id, note?.title, note?.updated_time, note?.encryption_applied]);
 
+	const showTrashW = props.showTrashWShortcut && note.title === 'w' && !note.deleted_time;
+	const trashW = useCallback(async () => {
+		try {
+			const stored = await Note.load(note.id, { fields: ['id', 'title', 'deleted_time', 'is_locked', 'encryption_applied'] });
+			if (!stored || stored.title !== 'w' || stored.deleted_time || stored.encryption_applied) return;
+			if (isNoteLockEnabled() && NoteLockNote.isLocked(stored) && !NoteLockSession.instance().isUnlocked()) return;
+			await Note.batchDelete([note.id], { toTrash: true, sourceDescription: 'Trash w shortcut' });
+		} catch (error) {
+			await shim.showErrorDialog(error.message);
+		}
+	}, [note.id]);
+
 	const todoCheckbox_change = useCallback(async (checked: boolean) => {
 		if (!props.note) return;
 
@@ -256,7 +269,17 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 				onPress={onPress}
 				beforePressable={todoCheckbox}
 				afterPressable={Platform.OS === 'android' && !props.noteSelectionEnabled && !note.encryption_applied && <>
-					{note.id === emptyNoteId && <Icon name='ionicon document-outline' style={{ fontSize: themeStyle(props.themeId).icon.fontSize, color: themeStyle(props.themeId).color, marginRight: 6, alignSelf: 'center' }} accessibilityLabel={_('Empty note')} />}
+					{showTrashW && <Pressable
+						accessibilityRole='button'
+						accessibilityLabel={_('Move note to trash')}
+						style={{ alignSelf: 'center', marginRight: 4, alignItems: 'center', justifyContent: 'center' }}
+						onPress={() => { void trashW(); }}
+					>
+						<Icon name='ionicon ellipse-outline' style={{ transform: [{ scale: 1.12 }], fontSize: themeStyle(props.themeId).icon.fontSize, color: themeStyle(props.themeId).color }} accessibilityLabel={null}/>
+						<Text style={{ position: 'absolute', includeFontPadding: false, fontWeight: 'bold', color: themeStyle(props.themeId).color }}>W</Text>
+					</Pressable>}
+					{showTrashW && note.id !== emptyNoteId && <View style={{ width: themeStyle(props.themeId).icon.fontSize, marginRight: 4 }}/>}
+					{note.id === emptyNoteId && <Icon name='ionicon document-outline' style={{ fontSize: themeStyle(props.themeId).icon.fontSize, color: themeStyle(props.themeId).color, marginRight: 4, alignSelf: 'center' }} accessibilityLabel={_('Empty note')} />}
 					{props.showBubbleUp && <NoteBubbleUpButton noteId={note.id} themeId={props.themeId} dispatch={dispatch} />}
 				</>}
 			>
@@ -274,6 +297,7 @@ export default connect((state: AppState) => {
 		selectedNoteColor: state.settings['fork.selectedNoteColor'],
 		showBubbleUp: state.settings['fork.showBubbleUp'],
 		markEmptyNotes: state.settings['fork.markEmptyNotes'],
+		showTrashWShortcut: state.settings['fork.showTrashWShortcut'],
 		defaultNoteBody: state.settings['fork.newNoteBody'],
 	};
 })(NoteItemComponent);

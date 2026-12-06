@@ -232,6 +232,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Delete a task line by tapping its wastebasket emoji'),
 		},
+		'fork.showTrashWShortcut': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show trash shortcut on notes titled w'),
+		},
 		'fork.markEmptyNotes': {
 			value: true,
 			type: SettingItemType.Bool,
