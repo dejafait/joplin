@@ -1943,6 +1943,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			title={getDisplayParentTitle(this.state.note, this.state.folder)}
 			countFolderId={this.state.folder?.id}
 			showVersionAfterTitle
+			showQuickSync={true}
 		/>;
 
 		return (

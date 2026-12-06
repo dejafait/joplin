@@ -97,6 +97,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 	};
 
 	const output = {
+		'fork.quickSync': {
+			value: false,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show a quick synchronisation button'),
+		},
 		'fork.newNoteFromClipboard': {
 			value: false,
 			type: SettingItemType.Bool,
