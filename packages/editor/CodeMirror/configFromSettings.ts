@@ -137,8 +137,8 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 		extensions.push(renderTables(context));
 	}
 
-	if (settings.shortenInternalIds && settings.language === EditorLanguageType.Markdown) {
-		extensions.push(androidLinkDecorations());
+	if ((settings.shortenInternalIds || settings.directOpenLinks) && settings.language === EditorLanguageType.Markdown) {
+		extensions.push(androidLinkDecorations(settings.shortenInternalIds, settings.directOpenLinks, context));
 	}
 	if (settings.editorAudioResources?.length && settings.language === EditorLanguageType.Markdown) {
 		extensions.push(renderEditorAudio(settings.editorAudioResources, context));

@@ -250,6 +250,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Shorten internal link IDs in the editor'),
 		},
+		'fork.directOpenLinks': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Open editor links with one tap'),
+		},
 		'fork.selectedNoteColor': {
 			value: '#D4D4D4',
 			type: SettingItemType.String,
