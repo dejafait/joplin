@@ -23,6 +23,7 @@ import WarningBanner from './WarningBanner';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 import shim from '@joplin/lib/shim';
+import { reg } from '@joplin/lib/registry';
 import CommandService from '@joplin/lib/services/CommandService';
 import Icon from '../Icon';
 import Menu from './Menu';
@@ -58,6 +59,9 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	forkQuickSync?: boolean;
+	syncStarted?: boolean;
+	showQuickSync?: boolean;
 	forkShowVersion?: boolean;
 	showVersionAfterTitle?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
@@ -102,14 +106,36 @@ interface ScreenHeaderProps {
 }
 
 interface ScreenHeaderState {
+	syncFeedback: 'pending' | 'done' | null;
 }
 
 class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeaderState> {
+	private syncFeedbackTimeout: ReturnType<typeof setTimeout>;
 	private cachedStyles: Record<number, ReturnType<typeof StyleSheet.create>>;
 	public constructor(props: ScreenHeaderProps) {
 		super(props);
 		this.cachedStyles = {};
+		this.state = { syncFeedback: null };
 	}
+
+	public componentDidUpdate(previousProps: ScreenHeaderProps) {
+		if (!previousProps.syncStarted && this.props.syncStarted && this.state.syncFeedback === 'pending') clearTimeout(this.syncFeedbackTimeout);
+		if (previousProps.syncStarted && !this.props.syncStarted && this.state.syncFeedback === 'pending') {
+			this.setState({ syncFeedback: 'done' });
+			this.syncFeedbackTimeout = setTimeout(() => this.setState({ syncFeedback: null }), 3000);
+		}
+	}
+
+	public componentWillUnmount() {
+		clearTimeout(this.syncFeedbackTimeout);
+	}
+
+	private onQuickSyncPress = () => {
+		clearTimeout(this.syncFeedbackTimeout);
+		this.setState({ syncFeedback: 'pending' });
+		this.syncFeedbackTimeout = setTimeout(() => this.setState({ syncFeedback: null }), 5000);
+		void reg.scheduleSync(0);
+	};
 
 	private styles() {
 		const themeId = this.props.themeId;
@@ -721,6 +747,18 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{togglePluginEditorButton}
 			{selectAllButtonComp}
 			{this.props.showVersionAfterTitle && versionLabel}
+			{this.props.forkQuickSync && this.props.showQuickSync && !this.props.noteSelectionEnabled && (
+				<IconButton
+					themeId={themeId}
+					iconName={this.props.syncStarted || this.state.syncFeedback === 'pending' ? 'material pickaxe' : this.state.syncFeedback === 'done' ? 'ionicon checkmark' : 'ionicon sync-outline'}
+					iconStyle={this.styles().viewToggleIcon}
+					containerStyle={{ padding: 0 }}
+					contentWrapperStyle={this.styles().viewToggleButton}
+					description={_('Synchronise')}
+					disabled={this.props.syncStarted || this.state.syncFeedback === 'pending'}
+					onPress={this.onQuickSyncPress}
+				/>
+			)}
 			{searchButtonComp}
 			{deleteButtonComp}
 			{customDeleteButtonComp}
@@ -794,6 +832,8 @@ const ScreenHeader = connect((state: State) => {
 		folders: state.folders,
 		themeId: state.settings.theme,
 		forkShowVersion: state.settings['fork.showVersion'],
+		forkQuickSync: state.settings['fork.quickSync'],
+		syncStarted: state.syncStarted,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
