@@ -33,6 +33,7 @@ import BottomDrawerMenu, { MenuOption, MenuOptionStyle } from './BottomDrawerMen
 import { MenuAlignment } from './BottomDrawer';
 
 interface Props {
+	forkShowVersion: boolean;
 	forkShowNotebookNoteCounts: boolean;
 	syncStarted: boolean;
 	themeId: number;
@@ -650,6 +651,9 @@ const SideMenuContentComponent = (props: Props) => {
 		}
 
 		items.push(renderSidebarButton('config_button', _('Configuration'), 'settings', { onPress: configButton_press }));
+		if (props.forkShowVersion) {
+			items.push(renderSidebarButton('fork_version', shim.appVersion(), 'information-circle-outline'));
+		}
 
 		items.push(makeDivider('divider_2'));
 
@@ -762,6 +766,7 @@ export default connect((state: AppState) => {
 		locale: state.settings.locale,
 		themeId: state.settings.theme,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
+		forkShowVersion: state.settings['fork.showVersion'],
 		collapsedFolderIds: state.collapsedFolderIds,
 		decryptionWorker: state.decryptionWorker,
 		resourceFetcher: state.resourceFetcher,
