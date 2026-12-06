@@ -54,8 +54,12 @@ const buildDecorations = (state: EditorState): DecorationSet => {
 	syntaxTree(state).iterate({
 		enter: node => {
 			if (node.name === 'Paragraph') {
-				const line = state.doc.lineAt(node.from);
-				if (line.to === node.to && tocMarker.test(line.text)) markers.push(line.to);
+				const firstLine = state.doc.lineAt(node.from).number;
+				const lastLine = state.doc.lineAt(node.to).number;
+				for (let lineNumber = firstLine; lineNumber <= lastLine; lineNumber++) {
+					const line = state.doc.line(lineNumber);
+					if (line.from < node.to && tocMarker.test(line.text)) markers.push(line.to);
+				}
 			}
 			const match = /^(ATX|Setext)Heading([1-6])$/.exec(node.name);
 			if (!match) return;
