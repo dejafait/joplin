@@ -220,6 +220,7 @@ export interface EditorSettings {
 	spellcheckEnabled: boolean;
 	inlineRenderingEnabled: boolean;
 	preserveTrailingWhitespace?: boolean;
+	editorAudioResources?: readonly { id: string; size: number }[];
 	tableEditingEnabled: boolean;
 	imageRenderingEnabled: boolean;
 	readOnly: boolean;

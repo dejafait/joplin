@@ -30,6 +30,8 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Mobile: Preserve trailing spaces in Markdown lists](docs/fork-features/mobile-markdown-trailing-spaces.md)
 
+- [Mobile: Play attached audio in the Markdown editor](docs/fork-features/mobile-editor-audio.md)
+
 ## Builds
 
 Current target: Android `3.7.12-rc3`, with distinct **Joplin Fork** and **Joplin Fork Preview** packages. Preview uses only demo data and standard settings. The signed Preview APK, checksum and validation results are available in [Android 3.7.12-rc2](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc2). No desktop or server binaries are included at this stage.
