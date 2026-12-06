@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Platform } from 'react-native';
 
 import { describe, it, beforeEach } from '@jest/globals';
 import { render, screen, waitFor } from '../../utils/testing/testingLibrary';
@@ -25,6 +26,7 @@ import mockPluginServiceSetup from '../../utils/testing/mockPluginServiceSetup';
 
 interface WrapperProps {
 	noteBody: string;
+	noteId?: string;
 	highlightedKeywords?: string[];
 	noteResources?: Record<string, ResourceInfo>;
 	onScroll?: ()=> void;
@@ -38,6 +40,7 @@ let testStore: Store;
 const WrappedNoteViewer: React.FC<WrapperProps> = (
 	{
 		noteBody,
+		noteId,
 		highlightedKeywords = emptyArray,
 		noteResources = emptyObject,
 		onScroll = noOpFunction,
@@ -48,6 +51,7 @@ const WrappedNoteViewer: React.FC<WrapperProps> = (
 		<NoteBodyViewer
 			style={emptyObject}
 			noteBody={noteBody}
+			noteId={noteId}
 			noteMarkupLanguage={MarkupLanguage.Markdown}
 			highlightedKeywords={highlightedKeywords}
 			noteResources={noteResources}
@@ -96,6 +100,32 @@ describe('NoteBodyViewer', () => {
 
 	afterEach(() => {
 		screen.unmount();
+	});
+
+	it('uses the native empty-note backlinks only when the automatic plugin section is off', async () => {
+		const platform = jest.replaceProperty(Platform, 'OS', 'android');
+		try {
+			const root = await Note.save({ title: 'Target', body: '' });
+			await Note.save({ title: 'Referrer', body: `[Target](:/${root.id})` });
+			const pluginId = 'joplin.plugin.ambrt.backlinksToNote';
+			const automaticSetting = `plugin-${pluginId}.myBacklinksCustomSettingAutoMarkdown`;
+			await loadTestContentScript(join(supportDir, 'plugins', 'markdownItTestPlugin.js'), pluginId);
+			testStore.dispatch({ type: 'SETTING_UPDATE_ONE', key: 'fork.showEditorBacklinks', value: true });
+			testStore.dispatch({ type: 'SETTING_UPDATE_ONE', key: automaticSetting, value: false });
+
+			render(<WrappedNoteViewer noteId={root.id} noteBody=''/>);
+			const dom = await getNoteViewerDom();
+			await waitFor(() => {
+				expect(dom.querySelector('h3')?.textContent).toBe('Backlinks');
+			});
+
+			testStore.dispatch({ type: 'SETTING_UPDATE_ONE', key: automaticSetting, value: true });
+			await waitFor(() => {
+				expect(dom.querySelector('h3')).toBeNull();
+			});
+		} finally {
+			platform.restore();
+		}
 	});
 
 	it('should render markdown and re-render on change', async () => {
