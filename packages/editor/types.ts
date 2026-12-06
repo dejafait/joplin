@@ -223,6 +223,7 @@ export interface EditorSettings {
 	preserveTrailingWhitespace?: boolean;
 	renderTableOfContents?: boolean;
 	editorBacklinks?: readonly { id: string; title: string }[];
+	shortenInternalIds?: boolean;
 	editorAudioResources?: readonly { id: string; size: number }[];
 	tableEditingEnabled: boolean;
 	imageRenderingEnabled: boolean;

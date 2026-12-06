@@ -21,6 +21,7 @@ import highlightActiveLineExtension from './extensions/highlightActiveLineExtens
 import renderBlockImages from './extensions/rendering/renderBlockImages';
 import renderTableOfContents from './extensions/rendering/renderTableOfContents';
 import renderEditorBacklinks from './extensions/rendering/renderEditorBacklinks';
+import { androidLinkDecorations } from './extensions/links/androidMarkdownLinkTools';
 import renderEditorAudio from './extensions/rendering/renderEditorAudio';
 
 const deleteResourceIdBackward = (view: EditorView) => {
@@ -136,6 +137,9 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 		extensions.push(renderTables(context));
 	}
 
+	if (settings.shortenInternalIds && settings.language === EditorLanguageType.Markdown) {
+		extensions.push(androidLinkDecorations());
+	}
 	if (settings.editorAudioResources?.length && settings.language === EditorLanguageType.Markdown) {
 		extensions.push(renderEditorAudio(settings.editorAudioResources, context));
 	}

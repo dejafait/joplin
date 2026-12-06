@@ -71,6 +71,7 @@ interface Props {
 	renderTableOfContents?: boolean;
 	showEditorBacklinks?: boolean;
 	playAudioInEditor?: boolean;
+	shortenInternalIds?: boolean;
 	editorTableEditing: boolean;
 	editorInlineRendering: boolean;
 
@@ -327,6 +328,7 @@ const useEditorSettings = (props: Props) => {
 		renderTableOfContents: props.renderTableOfContents,
 		editorBacklinks,
 		editorAudioResources,
+		shortenInternalIds: props.shortenInternalIds,
 		language: props.markupLanguage === MarkupLanguage.Html ? EditorLanguageType.Html : EditorLanguageType.Markdown,
 		useExternalSearch: true,
 		readOnly: props.readOnly,
@@ -345,7 +347,7 @@ const useEditorSettings = (props: Props) => {
 		indentWithTabs: true,
 
 		editorLabel: _('Markdown editor'),
-	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, editorBacklinks, editorAudioResources]);
+	}), [props.themeId, props.readOnly, props.markupLanguage, highlightActiveLine, inlineRenderingEnabled, props.editorImageRendering, props.editorTableEditing, props.preserveTrailingWhitespace, props.renderTableOfContents, props.shortenInternalIds, editorBacklinks, editorAudioResources]);
 
 	return editorSettings;
 };
@@ -563,6 +565,7 @@ export default connect((state: AppState) => {
 		preserveTrailingWhitespace: Platform.OS === 'android' && state.settings['fork.preserveTrailingWhitespace'],
 		renderTableOfContents: Platform.OS === 'android' && state.settings['fork.renderEditorToc'],
 		showEditorBacklinks: Platform.OS === 'android' && state.settings['fork.showEditorBacklinks'],
+		shortenInternalIds: Platform.OS === 'android' && state.settings['fork.shortenInternalIds'],
 		playAudioInEditor: Platform.OS === 'android' && state.settings['fork.playAudioInEditor'],
 	};
 }, null, null, { forwardRef: true })(NoteEditor);
