@@ -1,8 +1,10 @@
 import * as React from 'react';
 import { memo, useCallback, useMemo, useRef } from 'react';
 import { connect } from 'react-redux';
-import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo } from 'react-native';
+import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo, Platform } from 'react-native';
 import Checkbox from './Checkbox';
+import IconButton from './IconButton';
+import shim from '@joplin/lib/shim';
 import Note from '@joplin/lib/models/Note';
 import time from '@joplin/lib/time';
 import { themeStyle } from './global-style';
@@ -18,6 +20,7 @@ import NoteLockNote from '@joplin/lib/services/noteLock/NoteLockNote';
 import NoteLockSession from '@joplin/lib/services/noteLock/NoteLockSession';
 
 interface Props {
+	showBubbleUp?: boolean;
 	dispatch: Dispatch;
 	themeId: number;
 	note: NoteEntity;
@@ -106,6 +109,21 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	const styles = useStyles(props.themeId, props.index !== 0, props.selectedNoteColor ?? '');
 	const suppressPressUntilRef = useRef(0);
 
+	const { dispatch } = props;
+	const note = props.note ?? {};
+
+	const bubbleUp = useCallback(async () => {
+		try {
+			const stored = await Note.load(note.id, { fields: ['id', 'is_locked', 'user_updated_time', 'encryption_applied'] });
+			if (!stored || stored.encryption_applied) return;
+			if (isNoteLockEnabled() && NoteLockNote.isLocked(stored) && !NoteLockSession.instance().isUnlocked()) return;
+			await Note.save({ id: note.id, user_updated_time: Math.max(Date.now(), (stored.user_updated_time ?? 0) + 1) });
+			dispatch({ type: 'NOTE_SORT' });
+		} catch (error) {
+			await shim.showErrorDialog(error.message);
+		}
+	}, [note?.id, dispatch]);
+
 	const todoCheckbox_change = useCallback(async (checked: boolean) => {
 		if (!props.note) return;
 
@@ -165,7 +183,6 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	}, [props.dispatch, props.note, props.noteSelectionEnabled]);
 
 
-	const note = props.note ?? {};
 	const isTodo = !!Number(note.is_todo);
 	const checkboxChecked = !!Number(note.todo_completed);
 
@@ -208,6 +225,9 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 				}}
 				onPress={onPress}
 				beforePressable={todoCheckbox}
+				afterPressable={Platform.OS === 'android' && !props.noteSelectionEnabled && !note.encryption_applied && <>
+					{props.showBubbleUp && <IconButton themeId={props.themeId} iconName='ionicon arrow-up-outline' iconStyle={{ fontSize: 22 }} description={_('Bubble up note')} onPress={() => { void bubbleUp(); }} />}
+				</>}
 			>
 				<Text style={listItemTextStyle}>{displayedNoteTitle}</Text>
 			</MultiTouchableOpacity>
@@ -221,5 +241,6 @@ export default connect((state: AppState) => {
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
 		selectedNoteColor: state.settings['fork.selectedNoteColor'],
+		showBubbleUp: state.settings['fork.showBubbleUp'],
 	};
 })(NoteItemComponent);
