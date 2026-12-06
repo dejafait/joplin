@@ -4,7 +4,7 @@ import { Component } from 'react';
 
 import { connect } from 'react-redux';
 import { Dispatch } from 'redux';
-import { FlatList, Text, StyleSheet, Button, View } from 'react-native';
+import { FlatList, Text, StyleSheet, Button, View, Platform } from 'react-native';
 import { FolderEntity, NoteEntity } from '@joplin/lib/services/database/types';
 import { AppState } from '../utils/types';
 import getEmptyFolderMessage from '@joplin/lib/components/shared/NoteList/getEmptyFolderMessage';
@@ -17,6 +17,7 @@ import { themeStyle } from './global-style';
 interface NoteListProps {
 	themeId: number;
 	onEndReached?: ()=> void;
+	floatingActionsVisible?: boolean;
 	dispatch: Dispatch;
 	notesSource: string;
 	items: NoteEntity[];
@@ -93,6 +94,7 @@ class NoteListComponent extends Component<NoteListProps> {
 				data={this.props.items}
 				onEndReached={this.props.onEndReached}
 				onEndReachedThreshold={0.5}
+				ListFooterComponent={Platform.OS === 'android' && this.props.floatingActionsVisible ? <View style={{ height: 80 }} /> : null}
 				renderItem={({ item, index }) => <NoteItem note={item} index={index} />}
 				keyExtractor={item => item.id}
 			/>;

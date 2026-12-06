@@ -26,6 +26,7 @@ import ScreenHeader, { FolderPickerOptions, MenuOption, ViewToggleButtonMode } f
 import NoteTagsDialog from '../NoteTagsDialog';
 import time from '@joplin/lib/time';
 import Checkbox from '../../Checkbox';
+import { NoteBubbleUpButton } from '../../NoteItem';
 import { _, currentLocale } from '@joplin/lib/locale';
 import { reg } from '@joplin/lib/registry';
 import ResourceFetcher from '@joplin/lib/services/ResourceFetcher';
@@ -128,6 +129,7 @@ interface Props extends BaseProps {
 
 interface ComponentProps extends Props {
 	dialogs: DialogControl;
+	showBubbleUp?: boolean;
 	visibleEditorPluginIds: string[];
 	lowVerticalSpace: boolean;
 }
@@ -1903,6 +1905,9 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					submitBehavior = "blurAndSubmit"
 				/>
 				{ titleToggleButton }
+				{Platform.OS === 'android' && this.props.showBubbleUp && !this.state.readOnly && !this.state.reloadInProgress && note.id && (
+					<NoteBubbleUpButton noteId={note.id} themeId={this.props.themeId} dispatch={this.props.dispatch} />
+				)}
 			</View>
 		);
 
@@ -2015,6 +2020,7 @@ const NoteScreen = connect((state: AppState) => {
 		itemType: state.selectedItemType,
 		folders: state.folders,
 		searchQuery: state.searchQuery,
+		showBubbleUp: state.settings['fork.showBubbleUp'],
 		themeId: state.settings.theme,
 		editorFont: state.settings['style.editor.fontFamily'] as number,
 		editorFontSize: state.settings['style.editor.fontSize'],
