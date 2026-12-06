@@ -283,11 +283,13 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		};
 
 		this.backHandler = async () => {
+			this.dismissNoteKeyboard();
 
 			if (this.isModified()) {
 				await this.saveNoteButton_press();
 			}
 
+			this.dismissNoteKeyboard();
 			const isProvisionalNote = this.props.provisionalNoteIds.includes(this.props.noteId);
 
 			if (isProvisionalNote) {
@@ -295,7 +297,6 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			}
 
 			if (this.state.mode === 'edit') {
-				Keyboard.dismiss();
 				await this.undoRedoService_.reset();
 			}
 
@@ -749,6 +750,17 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		if (prevState.multiline !== this.state.multiline && this.titleTextFieldRef.current) {
 			focus('Note::focusUpdate::title', this.titleTextFieldRef.current);
 		}
+	}
+
+	private dismissNoteKeyboard() {
+		if (Platform.OS === 'android') {
+			if (this.focusUpdateIID_) shim.clearInterval(this.focusUpdateIID_);
+			this.focusUpdateIID_ = null;
+			this.doFocusUpdate_ = false;
+			blur('Note::navigateBack', this.titleTextFieldRef.current);
+			this.editorRef.current?.hideKeyboard();
+		}
+		Keyboard.dismiss();
 	}
 
 	public componentWillUnmount() {
@@ -1870,6 +1882,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					ref={this.titleTextFieldRef}
 					underlineColorAndroid="#ffffff00"
 					autoCapitalize="sentences"
+					autoFocus={Platform.OS === 'android' && this.state.mode === 'edit' && !this.state.readOnly && this.props.provisionalNoteIds.includes(this.props.noteId)}
 					style={this.styles().titleTextInput}
 					value={note.title}
 					onChangeText={this.title_changeText}
