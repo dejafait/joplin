@@ -128,6 +128,7 @@ interface Props extends BaseProps {
 
 interface ComponentProps extends Props {
 	showSelectTitle?: boolean;
+	showRenameToW?: boolean;
 	dialogs: DialogControl;
 	visibleEditorPluginIds: string[];
 	lowVerticalSpace: boolean;
@@ -1892,6 +1893,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				/>
 				{Platform.OS === 'android' && this.state.mode === 'edit' && !this.state.readOnly && !this.state.reloadInProgress && <>
 					{this.props.showSelectTitle && <Button compact onPress={this.selectTitle}>{_('Select title')}</Button>}
+					{this.props.showSelectTitle && this.props.showRenameToW && <View style={{ width: 12 }}/> }
+					{this.props.showRenameToW && <Button compact onPress={() => this.title_changeText('w')}>{_('Rename to w')}</Button>}
 				</>}
 				{ titleToggleButton }
 			</View>
@@ -2015,6 +2018,7 @@ const NoteScreen = connect((state: AppState) => {
 		showSideMenu: state.showSideMenu,
 		provisionalNoteIds: state.provisionalNoteIds,
 		showSelectTitle: state.settings['fork.showSelectTitle'],
+		showRenameToW: state.settings['fork.showRenameToW'],
 		highlightedWords: state.highlightedWords,
 		plugins: state.pluginService.plugins,
 		pluginHtmlContents: state.pluginService.pluginHtmlContents,
