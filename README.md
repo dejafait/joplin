@@ -24,6 +24,8 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Paginated Android note lists](docs/fork-features/mobile-note-list-pagination.md)
 
+- [Mobile: Drag to reorder the editor toolbar](docs/fork-features/mobile-toolbar-drag.md)
+
 ## Builds
 
 Current Android source version: `3.7.14-rc1` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. The [RC7 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc7) includes both signed Android APKs.
