@@ -17,6 +17,7 @@ interface UseToolbarEditorStateResult {
 	disabledItems: ReorderableItem[];
 	handleMoveUp: (index: number)=> void;
 	handleMoveDown: (index: number)=> void;
+	handleMove: (from: number, to: number)=> void;
 	handleToggle: (commandName: string)=> void;
 	reinitialize: (selectedNames: string[])=> void;
 }
@@ -88,23 +89,17 @@ const useToolbarEditorState = (props: UseToolbarEditorStateProps): UseToolbarEdi
 		});
 	}, [buildEnabledItems, buildDisabledItems]);
 
-	const handleMoveUp = useCallback((index: number) => {
+	const handleMove = useCallback((from: number, to: number) => {
 		setItems(prev => {
-			if (index <= 0) return prev;
-			const newEnabled = [...prev.enabledItems];
-			[newEnabled[index - 1], newEnabled[index]] = [newEnabled[index], newEnabled[index - 1]];
-			return { ...prev, enabledItems: newEnabled };
+			if (from === to || Math.min(from, to) < 0 || Math.max(from, to) >= prev.enabledItems.length) return prev;
+			const enabledItems = [...prev.enabledItems];
+			const [item] = enabledItems.splice(from, 1);
+			enabledItems.splice(to, 0, item);
+			return { ...prev, enabledItems };
 		});
 	}, []);
-
-	const handleMoveDown = useCallback((index: number) => {
-		setItems(prev => {
-			if (index >= prev.enabledItems.length - 1) return prev;
-			const newEnabled = [...prev.enabledItems];
-			[newEnabled[index], newEnabled[index + 1]] = [newEnabled[index + 1], newEnabled[index]];
-			return { ...prev, enabledItems: newEnabled };
-		});
-	}, []);
+	const handleMoveUp = useCallback((index: number) => handleMove(index, index - 1), [handleMove]);
+	const handleMoveDown = useCallback((index: number) => handleMove(index, index + 1), [handleMove]);
 
 	const handleToggle = useCallback((commandName: string) => {
 		setItems(prev => {
@@ -146,6 +141,7 @@ const useToolbarEditorState = (props: UseToolbarEditorStateProps): UseToolbarEdi
 		disabledItems,
 		handleMoveUp,
 		handleMoveDown,
+		handleMove,
 		handleToggle,
 		reinitialize,
 	};
