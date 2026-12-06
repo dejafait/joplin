@@ -205,6 +205,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Mark empty notes in the note list'),
 		},
+		'fork.showSelectTitle': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Show Select title'),
+		},
 		'fork.selectedNoteColor': {
 			value: '#D4D4D4',
 			type: SettingItemType.String,
