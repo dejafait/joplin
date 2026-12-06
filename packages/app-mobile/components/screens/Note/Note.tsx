@@ -242,7 +242,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		};
 
 		const initialScroll = NotePositionService.instance().getScrollPercent(props.noteId, defaultWindowId);
-		const initialCursorLocation = NotePositionService.instance().getCursorPosition(props.noteId, defaultWindowId).markdown;
+		const isNewAndroidRecording = Platform.OS === 'android' && props.navigation.state?.newNoteAttachFileAction === AttachFileAction.RecordAudio;
+		const initialCursorLocation = isNewAndroidRecording ? 6 : NotePositionService.instance().getCursorPosition(props.noteId, defaultWindowId).markdown;
 		// Ignore the initial scroll and cursor location when there's a note hash. The editor/viewer should jump to
 		// the hash, rather than the last position.
 		if (!props.noteHash) {
@@ -974,6 +975,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	public async attachFile(
 		pickerResponse: PickerResponse,
 		fileType: string,
+		inlineRecording = false,
 	): Promise<ResourceEntity|null> {
 		logger.debug('Attaching file:', pickerResponse?.uri);
 		if (!pickerResponse) {
@@ -1048,7 +1050,18 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		resource = await Resource.save(resource, { isNew: true });
 
 		const resourceTag = Resource.markupTag(resource, this.state.note.markup_language);
-		const newNote = await this.insertText(resourceTag, { newLine: true });
+		const body = this.state.note.body ?? '';
+		const insertionStart = this.state.mode === 'edit' ? (this.selection?.start ?? body.length) : body.length;
+		const linePrefix = body.slice(body.lastIndexOf('\n', insertionStart - 1) + 1, insertionStart);
+		const list = /^( *)([-*+]|\d+[.)]) +(\[[ xX]\] +)?/.exec(linePrefix);
+		const marker = list && /^\d/.test(list[2]) ? list[2].replace(/^\d+/, number => String(Number(number) + 1)) : list?.[2];
+		const continuation = list ? list[1] + marker + (list[3] ? ' [ ] ' : ' ') : '';
+		const recordingTag = inlineRecording ? `${resourceTag} \n${continuation}` : resourceTag;
+		const newNote = await this.insertText(recordingTag, { newLine: !inlineRecording });
+		if (inlineRecording && Platform.OS === 'android' && this.props.navigation.state?.newNoteAttachFileAction === AttachFileAction.RecordAudio && !(newNote.title ?? '').trim()) {
+			newNote.title = resource.title.replace(/\.[^.]+$/, '');
+			this.setState({ note: newNote });
+		}
 
 		void this.refreshResource(resource, newNote.body);
 
@@ -1621,6 +1634,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	}
 
 	private onBodyViewerScroll = (event: ScrollEventSlice) => {
+		if (this.reloadInProgress_) return;
 		this.lastBodyScroll = event.fraction;
 
 		NotePositionService.instance().updateScrollPosition(
@@ -1652,7 +1666,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	}
 
 	private audioRecordingDialog_onFile = (file: PickerResponse) => {
-		return this.attachFile(file, 'audio');
+		return this.attachFile(file, 'audio', true);
 	};
 
 	private audioRecorderDialog_onDismiss = () => {

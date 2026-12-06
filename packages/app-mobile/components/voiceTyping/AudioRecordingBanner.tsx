@@ -56,7 +56,7 @@ const recordingOptions: RecordingOptions = {
 };
 
 const getRecordingFileName = (extension: string) => {
-	return `recording-${time.formatDateToLocal(new Date())}${extension}`;
+	return `${time.formatDateToLocal(new Date(), 'YYYY-MM-DD HH-mm-ss')} JOP${extension}`;
 };
 
 const recordingToSaveData = async (recordingUri: string|null) => {
