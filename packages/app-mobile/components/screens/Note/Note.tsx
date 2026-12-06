@@ -73,7 +73,7 @@ import { defaultWindowId, HighlightedWord } from '@joplin/lib/reducer';
 import useVisiblePluginEditorViewIds from '@joplin/lib/hooks/plugins/useVisiblePluginEditorViewIds';
 import { SelectionRange } from '../../../contentScripts/markdownEditorBundle/types';
 import { EditorType } from '../../NoteEditor/types';
-import { IconButton } from 'react-native-paper';
+import { Button, IconButton } from 'react-native-paper';
 import { writeTextToCacheFile } from '../../../utils/ShareUtils';
 import shareFile from '../../../utils/shareFile';
 import NotePositionService from '@joplin/lib/services/NotePositionService';
@@ -127,6 +127,7 @@ interface Props extends BaseProps {
 }
 
 interface ComponentProps extends Props {
+	showSelectTitle?: boolean;
 	dialogs: DialogControl;
 	visibleEditorPluginIds: string[];
 	lowVerticalSpace: boolean;
@@ -803,6 +804,13 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 		shared.noteComponent_change(this, 'title', newText);
 		this.setState({ newAndNoTitleChangeNoteId: null });
 	}
+
+	private selectTitle = () => {
+		const input = this.titleTextFieldRef.current;
+		if (!input) return;
+		focus('Note::selectTitle', input);
+		input.setNativeProps({ selection: { start: 0, end: (this.state.note.title ?? '').length } });
+	};
 
 	private emitEditorPluginUpdate_() {
 		this.editorPluginHandler_.emitUpdate({
@@ -1882,6 +1890,9 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 					multiline={this.state.multiline}
 					submitBehavior = "blurAndSubmit"
 				/>
+				{Platform.OS === 'android' && this.state.mode === 'edit' && !this.state.readOnly && !this.state.reloadInProgress && <>
+					{this.props.showSelectTitle && <Button compact onPress={this.selectTitle}>{_('Select title')}</Button>}
+				</>}
 				{ titleToggleButton }
 			</View>
 		);
@@ -2003,6 +2014,7 @@ const NoteScreen = connect((state: AppState) => {
 		sharedData: state.sharedData,
 		showSideMenu: state.showSideMenu,
 		provisionalNoteIds: state.provisionalNoteIds,
+		showSelectTitle: state.settings['fork.showSelectTitle'],
 		highlightedWords: state.highlightedWords,
 		plugins: state.pluginService.plugins,
 		pluginHtmlContents: state.pluginService.pluginHtmlContents,
