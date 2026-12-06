@@ -1,9 +1,10 @@
 import * as React from 'react';
-import { memo, useCallback, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { connect } from 'react-redux';
 import { Text, StyleSheet, TextStyle, View, ViewStyle, AccessibilityInfo, Platform } from 'react-native';
 import Checkbox from './Checkbox';
 import IconButton from './IconButton';
+import Icon from './Icon';
 import shim from '@joplin/lib/shim';
 import Note from '@joplin/lib/models/Note';
 import time from '@joplin/lib/time';
@@ -37,6 +38,8 @@ export const NoteBubbleUpButton = ({ noteId, themeId, dispatch }: { noteId: stri
 
 interface Props {
 	showBubbleUp?: boolean;
+	markEmptyNotes?: boolean;
+	defaultNoteBody?: string;
 	dispatch: Dispatch;
 	themeId: number;
 	note: NoteEntity;
@@ -125,8 +128,31 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 	const styles = useStyles(props.themeId, props.index !== 0, props.selectedNoteColor ?? '');
 	const suppressPressUntilRef = useRef(0);
 
-	const { dispatch } = props;
+	const { markEmptyNotes, defaultNoteBody, dispatch } = props;
 	const note = props.note ?? {};
+	const [emptyNoteId, setEmptyNoteId] = useState<string>(null);
+	useEffect(() => {
+		let cancelled = false;
+		setEmptyNoteId(null);
+		if (Platform.OS !== 'android' || !markEmptyNotes || !note?.id || note.encryption_applied) return undefined;
+		const updateEmptyMarker = async () => {
+			try {
+				const result = await Note.load(note.id, { fields: ['id', 'body', 'is_locked'] });
+				if (cancelled || !result) return;
+				if (isNoteLockEnabled() && NoteLockNote.isLocked(result) && !NoteLockSession.instance().isUnlocked()) return;
+				const body = result.body ?? '';
+				const trimmed = body.trim();
+				const title = note.title ?? '';
+				if (!trimmed || body === defaultNoteBody || body === '- [ ] o' || body === title || body === `- [ ] ${title}`) {
+					setEmptyNoteId(note.id);
+				}
+			} catch {
+				// Keep the marker hidden if the body is unavailable.
+			}
+		};
+		void updateEmptyMarker();
+		return () => { cancelled = true; };
+	}, [defaultNoteBody, markEmptyNotes, note?.id, note?.title, note?.updated_time, note?.encryption_applied]);
 
 	const todoCheckbox_change = useCallback(async (checked: boolean) => {
 		if (!props.note) return;
@@ -230,6 +256,7 @@ const NoteItemComponent: React.FC<Props> = memo(props => {
 				onPress={onPress}
 				beforePressable={todoCheckbox}
 				afterPressable={Platform.OS === 'android' && !props.noteSelectionEnabled && !note.encryption_applied && <>
+					{note.id === emptyNoteId && <Icon name='ionicon document-outline' style={{ fontSize: 40, color: themeStyle(props.themeId).color, marginRight: 6, alignSelf: 'center' }} accessibilityLabel={_('Empty note')} />}
 					{props.showBubbleUp && <NoteBubbleUpButton noteId={note.id} themeId={props.themeId} dispatch={dispatch} />}
 				</>}
 			>
@@ -246,5 +273,7 @@ export default connect((state: AppState) => {
 		selectedNoteIds: state.selectedNoteIds,
 		selectedNoteColor: state.settings['fork.selectedNoteColor'],
 		showBubbleUp: state.settings['fork.showBubbleUp'],
+		markEmptyNotes: state.settings['fork.markEmptyNotes'],
+		defaultNoteBody: state.settings['fork.newNoteBody'],
 	};
 })(NoteItemComponent);
