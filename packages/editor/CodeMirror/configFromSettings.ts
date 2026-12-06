@@ -21,8 +21,8 @@ import highlightActiveLineExtension from './extensions/highlightActiveLineExtens
 import renderBlockImages from './extensions/rendering/renderBlockImages';
 import renderTableOfContents from './extensions/rendering/renderTableOfContents';
 import renderEditorBacklinks from './extensions/rendering/renderEditorBacklinks';
-import { androidLinkDecorations } from './extensions/links/androidMarkdownLinkTools';
 import renderEditorAudio from './extensions/rendering/renderEditorAudio';
+import { androidLinkDecorations, spaceAfterInternalLink } from './extensions/links/androidMarkdownLinkTools';
 
 const deleteResourceIdBackward = (view: EditorView) => {
 	const { doc, selection } = view.state;
@@ -137,15 +137,19 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 		extensions.push(renderTables(context));
 	}
 
-	if ((settings.shortenInternalIds || settings.directOpenLinks) && settings.language === EditorLanguageType.Markdown) {
-		extensions.push(androidLinkDecorations(settings.shortenInternalIds, settings.directOpenLinks, context));
-	}
 	if (settings.editorAudioResources?.length && settings.language === EditorLanguageType.Markdown) {
 		extensions.push(renderEditorAudio(settings.editorAudioResources, context));
 	}
 
 	if (settings.editorBacklinks?.length && settings.language === EditorLanguageType.Markdown) {
 		extensions.push(renderEditorBacklinks(settings.editorBacklinks, context));
+	}
+
+	if (settings.language === EditorLanguageType.Markdown) {
+		if (settings.shortenInternalIds || settings.directOpenLinks) {
+			extensions.push(androidLinkDecorations(settings.shortenInternalIds, settings.directOpenLinks, context));
+		}
+		if (settings.spaceAfterInternalLink) extensions.push(spaceAfterInternalLink);
 	}
 
 	if (settings.renderTableOfContents && settings.language === EditorLanguageType.Markdown) {

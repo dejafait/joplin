@@ -1,5 +1,5 @@
 import { syntaxTree } from '@codemirror/language';
-import { Range } from '@codemirror/state';
+import { ChangeSet, EditorState, Range } from '@codemirror/state';
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType } from '@codemirror/view';
 import { RenderedContentContext } from '../rendering/types';
 
@@ -59,3 +59,18 @@ class EllipsisWidget extends WidgetType {
 		return span;
 	}
 }
+
+export const spaceAfterInternalLink = EditorState.transactionFilter.of(transaction => {
+	if (!transaction.docChanged || transaction.isUserEvent('undo') || transaction.isUserEvent('redo')) return transaction;
+	const insertions: { from: number; insert: string }[] = [];
+	transaction.changes.iterChanges((_from, _to, _newFrom, newTo, text) => {
+		if (!/(?:^|[^!\\])\[(?:\\.|[^\]\n])+\]\(:\/[a-f0-9]{32}\)$/i.test(text.toString())) return;
+		const nextCharacter = transaction.newDoc.sliceString(newTo, newTo + 1);
+		const separator = transaction.isUserEvent('input.complete') ? /^[ \t]/ : /^\s/;
+		if (separator.test(nextCharacter)) return;
+		insertions.push({ from: newTo, insert: ' ' });
+	});
+	if (!insertions.length) return transaction;
+	const changes = ChangeSet.of(insertions, transaction.newDoc.length);
+	return [transaction, { changes, selection: transaction.newSelection.map(changes, 1), sequential: true }];
+});
