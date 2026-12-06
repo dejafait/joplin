@@ -108,6 +108,7 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 			spellcheck: settings.spellcheckEnabled ? 'true' : 'false',
 			'aria-label': settings.editorLabel,
 		}),
+		EditorView.contentAttributes.of(view => view.state.doc.length || settings.readOnly ? null : { class: 'joplin-empty-editor' }),
 		EditorState.readOnly.of(settings.readOnly),
 		indentUnit.of(settings.indentWithTabs ? '\t' : '    '),
 	];

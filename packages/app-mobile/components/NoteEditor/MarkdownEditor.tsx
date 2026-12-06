@@ -48,6 +48,10 @@ function useCss(themeId: number): string {
 				min-height: 100vh;
 			}
 
+			.cm-content.joplin-empty-editor {
+				min-height: min(45vh, 12em);
+			}
+
 			* {
 				scrollbar-width: thin;
 				scrollbar-color: rgba(100, 100, 100, 0.7) rgba(0, 0, 0, 0.1);
