@@ -388,7 +388,7 @@ class NotesScreenComponent extends BaseScreenComponent<ComponentProps, State> {
 					showSearchButton={true}
 					showSideMenuButton={true}
 				/>
-				<NoteList onEndReached={this.loadNextPage} />
+				<NoteList onEndReached={this.loadNextPage} floatingActionsVisible={!!actionButtonComp} />
 				{actionButtonComp}
 			</AccessibleView>
 		);
