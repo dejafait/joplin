@@ -10,7 +10,7 @@ import ctrlClickLinksExtension from './ctrlClickLinksExtension';
 type OnOpenLink = (url: string, view: EditorView)=> void;
 
 // Returns tooltips for the links under the cursor(s).
-const getLinkTooltips = (onOpenLink: OnOpenLink, state: EditorState) => {
+const getLinkTooltips = (onOpenLink: OnOpenLink, state: EditorState, shortenInternalIds: boolean) => {
 	const tree = syntaxTree(state);
 	return state.selection.ranges.map((range): Tooltip|null => {
 		if (!range.empty) return null;
@@ -29,7 +29,8 @@ const getLinkTooltips = (onOpenLink: OnOpenLink, state: EditorState) => {
 
 				const link = document.createElement('button');
 				link.role = 'link';
-				link.textContent = `🔗 ${url.url}${url.label ? `: ${url.label}` : ''}`;
+				const displayUrl = shortenInternalIds ? url.url.replace(/^(:\/[a-f0-9]{4})[a-f0-9]{24}([a-f0-9]{4})$/i, '$1...$2') : url.url;
+				link.textContent = `🔗 ${displayUrl}${url.label ? `: ${url.label}` : ''}`;
 				link.title = state.phrase('Follow link: $1', url.url);
 				link.onclick = () => {
 					onOpenLink(url.url, view);
@@ -43,19 +44,19 @@ const getLinkTooltips = (onOpenLink: OnOpenLink, state: EditorState) => {
 	}).filter(tooltip => !!tooltip) as Tooltip[];
 };
 
-const followLinkTooltip = (onOpenExternalLink: OnOpenLink) => {
+const followLinkTooltip = (onOpenExternalLink: OnOpenLink, shortenInternalIds = false) => {
 	const onOpenLink = (link: string, view: EditorView) => {
 		openLink(link, view, onOpenExternalLink);
 	};
 
 	const followLinkTooltipField = StateField.define<readonly Tooltip[]>({
-		create: state => getLinkTooltips(onOpenLink, state),
+		create: state => getLinkTooltips(onOpenLink, state, shortenInternalIds),
 		update: (tooltips, transaction) => {
 			if (!transaction.docChanged && !transaction.selection) {
 				return tooltips;
 			}
 
-			return getLinkTooltips(onOpenLink, transaction.state);
+			return getLinkTooltips(onOpenLink, transaction.state, shortenInternalIds);
 		},
 		provide: field => {
 			const tooltipsFromState = (state: EditorState) => state.field(field);
