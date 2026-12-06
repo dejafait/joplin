@@ -50,8 +50,10 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Mobile: Delete a marked task line in the editor](docs/fork-features/mobile-wastebasket-task-line.md)
 
+- [Mobile: Move notes titled w to the trash](docs/fork-features/mobile-trash-w-shortcut.md)
+
 ## Builds
 
-Current Android source version: `3.7.14-rc1` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. The [RC7 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.12-rc7) includes both signed Android APKs.
+Current Android source version `3.7.14-rc7` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. See the [RC7 Preview release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.14-rc7).
 
 See [upstream documentation](https://joplinapp.org/help/) for general Joplin usage.

@@ -3,7 +3,7 @@
     "mobile": {
       "upstreamTag": "android-v3.7.14",
       "upstreamCommit": "f66c4d8da5c4d782c2234ca6b81f4764c0ea0024",
-      "version": "3.7.14-rc6",
+      "version": "3.7.14-rc7",
       "featureBranch": "feature/mobile-note-list-pagination",
       "previewPackage": "net.cozic.joplin.fork.preview",
       "forkPackage": "net.cozic.joplin.fork"
