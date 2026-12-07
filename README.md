@@ -54,6 +54,6 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 ## Builds
 
-Current Android source version `3.7.14-rc9` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. See the [RC9 Preview release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.14-rc9).
+Current Android source version `3.7.14-rc10` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. See the [RC10 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.14-rc10).
 
 See [upstream documentation](https://joplinapp.org/help/) for general Joplin usage.
