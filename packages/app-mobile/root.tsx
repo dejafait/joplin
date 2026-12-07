@@ -594,6 +594,11 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 	}
 
 	public async componentDidUpdate(prevProps: AppComponentProps) {
+		if (Platform.OS === 'android' && prevProps.routeName === 'Note' && this.props.routeName === 'Notes') {
+			// Dismiss again after the note editor has been removed from the screen.
+			Keyboard.dismiss();
+		}
+
 		if (this.props.biometricsDone !== prevProps.biometricsDone && this.props.biometricsDone) {
 			logger.info('Sharing: componentDidUpdate: biometricsDone');
 			void this.handleShareData();
