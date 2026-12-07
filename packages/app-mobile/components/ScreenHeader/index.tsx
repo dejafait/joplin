@@ -23,6 +23,7 @@ import WarningBanner from './WarningBanner';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../../utils/hooks/useNotebookNoteCounts';
 
 import shim from '@joplin/lib/shim';
+import { reg } from '@joplin/lib/registry';
 import CommandService from '@joplin/lib/services/CommandService';
 import Icon from '../Icon';
 import Menu from './Menu';
@@ -58,6 +59,10 @@ export enum ViewToggleButtonMode {
 }
 
 interface ScreenHeaderProps {
+	forkQuickSync?: boolean;
+	syncStarted?: boolean;
+	syncCompletedAt?: number;
+	showQuickSync?: boolean;
 	forkShowVersion?: boolean;
 	showVersionAfterTitle?: boolean;
 	forkShowNotebookNoteCounts?: boolean;
@@ -102,14 +107,53 @@ interface ScreenHeaderProps {
 }
 
 interface ScreenHeaderState {
+	syncFeedback: 'pending' | null;
 }
 
 class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeaderState> {
+	private syncPendingTimeout: ReturnType<typeof setTimeout>;
+	private syncFeedbackTimeout: ReturnType<typeof setTimeout>;
 	private cachedStyles: Record<number, ReturnType<typeof StyleSheet.create>>;
 	public constructor(props: ScreenHeaderProps) {
 		super(props);
 		this.cachedStyles = {};
+		this.state = { syncFeedback: null };
 	}
+
+	public componentDidMount() {
+		this.scheduleSyncFeedbackExpiry();
+	}
+
+	public componentDidUpdate(previousProps: ScreenHeaderProps) {
+		if (previousProps.syncCompletedAt !== this.props.syncCompletedAt) this.scheduleSyncFeedbackExpiry();
+		if ((previousProps.syncStarted && !this.props.syncStarted || this.props.syncCompletedAt && previousProps.syncCompletedAt !== this.props.syncCompletedAt) && this.state.syncFeedback === 'pending') {
+			clearTimeout(this.syncPendingTimeout);
+			this.setState({ syncFeedback: null });
+		}
+	}
+
+	private scheduleSyncFeedbackExpiry() {
+		clearTimeout(this.syncFeedbackTimeout);
+		if (!this.props.syncCompletedAt) return;
+		const remaining = this.props.syncCompletedAt + 10000 - Date.now();
+		if (remaining > 0) this.syncFeedbackTimeout = setTimeout(() => this.forceUpdate(), remaining);
+	}
+
+	private get syncCompletedRecently() {
+		return this.props.syncCompletedAt > 0 && Date.now() < this.props.syncCompletedAt + 10000;
+	}
+
+	public componentWillUnmount() {
+		clearTimeout(this.syncFeedbackTimeout);
+		clearTimeout(this.syncPendingTimeout);
+	}
+
+	private onQuickSyncPress = () => {
+		clearTimeout(this.syncPendingTimeout);
+		this.setState({ syncFeedback: 'pending' });
+		this.syncPendingTimeout = setTimeout(() => this.setState({ syncFeedback: null }), 5000);
+		void reg.scheduleSync(0);
+	};
 
 	private styles() {
 		const themeId = this.props.themeId;
@@ -723,6 +767,18 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 			{togglePluginEditorButton}
 			{selectAllButtonComp}
 			{this.props.showVersionAfterTitle && !this.props.folderPickerOptions?.visible && versionLabel}
+			{this.props.forkQuickSync && this.props.showQuickSync && !this.props.noteSelectionEnabled && (
+				<IconButton
+					themeId={themeId}
+					iconName={this.props.syncStarted || this.state.syncFeedback === 'pending' ? 'material pickaxe' : this.syncCompletedRecently ? 'ionicon checkmark' : 'ionicon sync-outline'}
+					iconStyle={[this.styles().viewToggleIcon, (this.props.syncStarted || this.state.syncFeedback === 'pending') && { transform: [{ scaleX: -1 }] }]}
+					containerStyle={{ padding: 0 }}
+					contentWrapperStyle={this.styles().viewToggleButton}
+					description={_('Synchronise')}
+					disabled={this.props.syncStarted || this.state.syncFeedback === 'pending'}
+					onPress={this.onQuickSyncPress}
+				/>
+			)}
 			{searchButtonComp}
 			{deleteButtonComp}
 			{customDeleteButtonComp}
@@ -796,6 +852,9 @@ const ScreenHeader = connect((state: State) => {
 		folders: state.folders,
 		themeId: state.settings.theme,
 		forkShowVersion: state.settings['fork.showVersion'],
+		forkQuickSync: state.settings['fork.quickSync'],
+		syncStarted: state.syncStarted,
+		syncCompletedAt: !state.syncReport.errors?.length && !state.syncReport.cancelling ? state.syncReport.completedTime : undefined,
 		forkShowNotebookNoteCounts: state.settings['fork.showNotebookNoteCounts'],
 		noteSelectionEnabled: state.noteSelectionEnabled,
 		selectedNoteIds: state.selectedNoteIds,
