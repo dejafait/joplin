@@ -52,6 +52,8 @@ Each feature has its own branch and internal pull request. `main` is the chosen 
 
 - [Mobile: Move notes titled w to the trash](docs/fork-features/mobile-trash-w-shortcut.md)
 
+- [Mobile: Dismiss the keyboard when leaving a note](docs/fork-features/mobile-dismiss-note-keyboard.md)
+
 ## Builds
 
 Current Android source version `3.7.14-rc10` (upstream `android-v3.7.14`). Joplin Fork and Joplin Fork Preview have distinct package IDs. See the [RC10 release](https://github.com/dejafait/joplin/releases/tag/mobile-3.7.14-rc10).
