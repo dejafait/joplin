@@ -9,6 +9,7 @@ import { View } from 'react-native';
 import { Button } from 'react-native-paper';
 import { DialogContext } from './DialogManager';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../utils/hooks/useNotebookNoteCounts';
+const Color = require('color');
 
 interface FolderPickerProps {
 	startAtFirstFolder?: boolean;
@@ -90,7 +91,7 @@ const FolderPicker: FunctionComponent<FolderPickerProps> = ({
 			disabled={disabled}
 			labelTransform="trim"
 			startAtFirstItem={startAtFirstFolder}
-			selectedItemBackgroundColor={startAtFirstFolder ? theme.selectedColor : undefined}
+			selectedItemBackgroundColor={startAtFirstFolder ? Color(theme.backgroundColor).mix(Color(theme.color), 0.38).hex() : undefined}
 			selectedValue={selectedFolderId || ''}
 			coverableChildrenRight={coverableChildrenRight}
 			secondaryHeaderLabel={secondaryHeaderLabel}

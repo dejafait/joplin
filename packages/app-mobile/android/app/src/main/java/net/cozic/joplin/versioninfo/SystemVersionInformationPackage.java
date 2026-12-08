@@ -4,6 +4,9 @@ import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.webkit.WebView;
 import android.app.Activity;
+import android.view.View;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import net.cozic.joplin.MainActivity;
 
 import com.facebook.react.ReactPackage;
@@ -46,6 +49,20 @@ public class SystemVersionInformationPackage implements ReactPackage {
 			if (activity instanceof MainActivity) {
 				activity.runOnUiThread(() -> ((MainActivity) activity).setImeOverlapCompensation(enabled));
 			}
+		}
+
+		@ReactMethod
+		public void dismissNoteKeyboard() {
+			Activity activity = getReactApplicationContext().getCurrentActivity();
+			if (!(activity instanceof MainActivity)) return;
+			activity.runOnUiThread(() -> {
+				View focused = activity.getCurrentFocus();
+				if (focused instanceof WebView || (focused != null && focused.onCheckIsTextEditor())) {
+					focused.clearFocus();
+				}
+				WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView())
+					.hide(WindowInsetsCompat.Type.ime());
+			});
 		}
 
 		@Override

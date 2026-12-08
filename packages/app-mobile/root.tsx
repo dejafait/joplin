@@ -18,7 +18,7 @@ import { _, setLocale } from '@joplin/lib/locale';
 import SyncTargetJoplinServer from '@joplin/lib/SyncTargetJoplinServer';
 import SyncTargetJoplinCloud from '@joplin/lib/SyncTargetJoplinCloud';
 import SyncTargetOneDrive from '@joplin/lib/SyncTargetOneDrive';
-import { Keyboard, BackHandler, Animated, StatusBar, Platform, Dimensions } from 'react-native';
+import { Keyboard, BackHandler, Animated, StatusBar, Platform, Dimensions, NativeModules } from 'react-native';
 import { AppState as RNAppState, EmitterSubscription, View, Text, Linking, NativeEventSubscription, Appearance, ActivityIndicator } from 'react-native';
 import getResponsiveValue from './components/getResponsiveValue';
 import NetInfo, { NetInfoSubscription } from '@react-native-community/netinfo';
@@ -339,6 +339,11 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 	private onAppStateChange_: ()=> void;
 	private backButtonHandler_: BackButtonHandler;
 	private noteKeyboardDismissUntil_ = 0;
+
+	private dismissNoteListKeyboard() {
+		Keyboard.dismiss();
+		NativeModules.SystemVersionInformationModule?.dismissNoteKeyboard?.();
+	}
 	private handleNewShare_: ()=> void;
 	private handleOpenURL_: (event: { url: string })=> void;
 
@@ -537,7 +542,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 		this.keyboardShowListener_ = Keyboard.addListener('keyboardDidShow', () => {
 			if (Platform.OS === 'android' && this.props.routeName === 'Notes' && Date.now() < this.noteKeyboardDismissUntil_) {
 				// A pending WebView focus can complete after the editor unmounts.
-				Keyboard.dismiss();
+				this.dismissNoteListKeyboard();
 				return;
 			}
 			this.props.dispatch({
@@ -602,8 +607,8 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 	public async componentDidUpdate(prevProps: AppComponentProps) {
 		if (Platform.OS === 'android' && prevProps.routeName === 'Note' && this.props.routeName === 'Notes') {
 			// Dismiss again after the note editor has been removed from the screen.
-			this.noteKeyboardDismissUntil_ = Date.now() + 700;
-			Keyboard.dismiss();
+			this.noteKeyboardDismissUntil_ = Date.now() + 1200;
+			this.dismissNoteListKeyboard();
 		}
 
 		if (this.props.biometricsDone !== prevProps.biometricsDone && this.props.biometricsDone) {
