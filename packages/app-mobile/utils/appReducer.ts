@@ -10,6 +10,23 @@ const logger = Logger.create('appReducer');
 
 const navHistory: Route[] = [];
 
+function routeForHistory(state: AppState): Route {
+	if (state.route.routeName !== 'Notes') return state.route;
+
+	// The initial route and later selection actions do not necessarily carry
+	// the list's current parent. Snapshot the selection when leaving the list.
+	const route = { ...state.route };
+	delete route.folderId;
+	delete route.tagId;
+	delete route.smartFilterId;
+	switch (state.notesParentType) {
+	case 'Folder': return { ...route, folderId: state.selectedFolderId };
+	case 'Tag': return { ...route, tagId: state.selectedTagId };
+	case 'SmartFilter': return { ...route, smartFilterId: state.selectedSmartFilterId };
+	default: return route;
+	}
+}
+
 function historyCanGoBackTo(route: Route) {
 	if (route.routeName === 'Folder') return false;
 
@@ -77,8 +94,9 @@ const appReducer = (state = appDefaultState, action: any) => {
 				const currentRoute = state.route;
 
 				if (!historyGoingBack && historyCanGoBackTo(currentRoute)) {
-					const previousRoute = navHistory.length && navHistory[navHistory.length - 1];
-					const isDifferentRoute = !previousRoute || !fastDeepEqual(navHistory[navHistory.length - 1], currentRoute);
+					const previousRoute = navHistory[navHistory.length - 1];
+					const historyRoute = routeForHistory(state);
+					const isDifferentRoute = !previousRoute || !fastDeepEqual(previousRoute, historyRoute);
 
 					// Avoid multiple consecutive duplicate screens in the navigation history -- these can make
 					// pressing "back" seem to have no effect.
@@ -90,7 +108,7 @@ const appReducer = (state = appDefaultState, action: any) => {
 							navHistory.push(DEFAULT_ROUTE);
 						}
 					} else if (isDifferentRoute) {
-						navHistory.push(currentRoute);
+						navHistory.push(historyRoute);
 					}
 				}
 

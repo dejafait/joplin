@@ -338,6 +338,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 	private unsubscribeNewShareListener_: UnsubscribeShareListener|undefined;
 	private onAppStateChange_: ()=> void;
 	private backButtonHandler_: BackButtonHandler;
+	private noteKeyboardDismissUntil_ = 0;
 	private handleNewShare_: ()=> void;
 	private handleOpenURL_: (event: { url: string })=> void;
 
@@ -534,6 +535,11 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 		);
 
 		this.keyboardShowListener_ = Keyboard.addListener('keyboardDidShow', () => {
+			if (Platform.OS === 'android' && this.props.routeName === 'Notes' && Date.now() < this.noteKeyboardDismissUntil_) {
+				// A pending WebView focus can complete after the editor unmounts.
+				Keyboard.dismiss();
+				return;
+			}
 			this.props.dispatch({
 				type: 'KEYBOARD_VISIBLE_CHANGE',
 				visible: true,
@@ -596,6 +602,7 @@ class AppComponent extends React.Component<AppComponentProps, AppComponentState>
 	public async componentDidUpdate(prevProps: AppComponentProps) {
 		if (Platform.OS === 'android' && prevProps.routeName === 'Note' && this.props.routeName === 'Notes') {
 			// Dismiss again after the note editor has been removed from the screen.
+			this.noteKeyboardDismissUntil_ = Date.now() + 700;
 			Keyboard.dismiss();
 		}
 
