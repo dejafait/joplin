@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Text } from 'react-native';
+import { FlatList, Text } from 'react-native';
 
 import { describe, it, expect, jest } from '@jest/globals';
 import { fireEvent, render, screen, waitFor } from '../utils/testing/testingLibrary';
@@ -13,6 +13,8 @@ interface WrappedDropdownProps {
 	selectedValue: string;
 	onValueChange: (value: string)=> void;
 	coverableChildrenRight?: React.ReactElement;
+	startAtFirstItem?: boolean;
+	selectedItemBackgroundColor?: string;
 }
 
 const store = createMockReduxStore();
@@ -70,6 +72,33 @@ describe('Dropdown', () => {
 		await waitFor(() => {
 			expect(screen.queryByText('Item 2')).not.toBeNull();
 		});
+	});
+
+	it('keeps the first notebook visible and highlights the current notebook without auto-scrolling', async () => {
+		const scroll = jest.spyOn(FlatList.prototype, 'scrollToIndex');
+		try {
+			const items = Array.from({ length: 20 }, (_, i) => ({ label: `Notebook ${i}`, value: String(i) }));
+			render(
+				<WrappedDropdown
+					items={items}
+					selectedValue="5"
+					onValueChange={jest.fn()}
+					startAtFirstItem={true}
+					selectedItemBackgroundColor="#abcdef"
+				/>,
+			);
+			fireEvent.press(screen.getByText('Notebook 5'));
+
+			await waitFor(() => {
+				const first = screen.getByRole('menuitem', { name: 'Notebook 0' });
+				const selected = screen.getByRole('menuitem', { name: 'Notebook 5', selected: true });
+				expect(first).not.toHaveStyle({ backgroundColor: '#abcdef' });
+				expect(selected).toHaveStyle({ backgroundColor: '#abcdef' });
+				expect(scroll).not.toHaveBeenCalled();
+			});
+		} finally {
+			scroll.mockRestore();
+		}
 	});
 
 	it('should hide coverableChildren to increase space', async () => {
