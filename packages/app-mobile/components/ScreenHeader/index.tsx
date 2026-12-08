@@ -51,6 +51,7 @@ type OnPressCallback=()=> void;
 type ScreenHeaderStyles = ReturnType<typeof StyleSheet.create>;
 
 export interface FolderPickerOptions {
+	startAtFirstFolder?: boolean;
 	visible: boolean;
 	disabled?: boolean;
 	selectedFolderId?: string;
@@ -719,6 +720,7 @@ class ScreenHeaderComponent extends PureComponent<ScreenHeaderProps, ScreenHeade
 						}}
 						placeholder={hasSelectedNotes ? (this.props.showMoveSelectionCount ? _n('Move %d note to notebook', 'Move %d notes to notebook', this.props.selectedNoteIds.length, this.props.selectedNoteIds.length) : _('Move to notebook')) : undefined}
 						mustSelect={!!folderPickerOptions.mustSelect}
+						startAtFirstFolder={folderPickerOptions.startAtFirstFolder}
 						showFolderCounts={!!this.props.forkShowNotebookNoteCounts && (!!this.props.countFolderId || hasSelectedNotes)}
 						folders={Folder.getRealFolders(this.props.folders)}
 						coverableChildrenRight={hideableAfterTitleComponents}

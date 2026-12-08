@@ -17,6 +17,8 @@ export interface DropdownListItem {
 export type OnValueChangedListener = (newValue: ValueType)=> void;
 
 interface DropdownProps {
+	selectedItemBackgroundColor?: string;
+	startAtFirstItem?: boolean;
 	itemListStyle?: ViewStyle;
 	itemWrapperStyle?: ViewStyle;
 	headerWrapperStyle?: ViewStyle;
@@ -73,7 +75,7 @@ const Dropdown: React.FC<DropdownProps> = props => {
 	}, []);
 
 	const onListLoad = useCallback((listRef: FlatList|null) => {
-		if (!listRef) return;
+		if (!listRef || props.startAtFirstItem) return;
 
 		for (let i = 0; i < props.items.length; i++) {
 			const item = props.items[i];
@@ -82,7 +84,7 @@ const Dropdown: React.FC<DropdownProps> = props => {
 				break;
 			}
 		}
-	}, [props.items, props.selectedValue]);
+	}, [props.items, props.selectedValue, props.startAtFirstItem]);
 
 	const prioritizeNotebook = !!props.secondaryHeaderLabel && !listVisible && headerLayout.width < 480;
 	const items = props.items;
@@ -109,7 +111,7 @@ const Dropdown: React.FC<DropdownProps> = props => {
 
 		return (
 			<TouchableOpacity
-				style={styles.itemWrapper}
+				style={[styles.itemWrapper, item.value === props.selectedValue && props.selectedItemBackgroundColor ? { backgroundColor: props.selectedItemBackgroundColor } : null]}
 				accessibilityRole="menuitem"
 				accessibilityState={{ selected: item.value === props.selectedValue }}
 				key={key}

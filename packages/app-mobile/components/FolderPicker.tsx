@@ -11,6 +11,7 @@ import { DialogContext } from './DialogManager';
 import useNotebookNoteCounts, { notebookCountSuffix } from '../utils/hooks/useNotebookNoteCounts';
 
 interface FolderPickerProps {
+	startAtFirstFolder?: boolean;
 	disabled?: boolean;
 	selectedFolderId?: string;
 	onValueChange?: OnValueChangedListener;
@@ -28,6 +29,7 @@ interface FolderPickerProps {
 
 const FolderPicker: FunctionComponent<FolderPickerProps> = ({
 	disabled,
+	startAtFirstFolder,
 	selectedFolderId,
 	onValueChange,
 	mustSelect,
@@ -87,6 +89,8 @@ const FolderPicker: FunctionComponent<FolderPickerProps> = ({
 			accessibilityHint={_('Selects a notebook')}
 			disabled={disabled}
 			labelTransform="trim"
+			startAtFirstItem={startAtFirstFolder}
+			selectedItemBackgroundColor={startAtFirstFolder ? theme.selectedColor : undefined}
 			selectedValue={selectedFolderId || ''}
 			coverableChildrenRight={coverableChildrenRight}
 			secondaryHeaderLabel={secondaryHeaderLabel}
