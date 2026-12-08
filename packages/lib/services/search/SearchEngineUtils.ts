@@ -5,6 +5,7 @@ import Setting from '../../models/Setting';
 export interface NotesForQueryOptions {
 	fields?: string[];
 	appendWildCards?: boolean;
+	isCancelled?: ()=> boolean;
 }
 
 export default class SearchEngineUtils {
@@ -28,7 +29,9 @@ export default class SearchEngineUtils {
 			appendWildCards: options.appendWildCards,
 		});
 
+		if (!results.length || options.isCancelled?.()) return { notes: [], results };
 		const noteIds = results.map(n => n.id);
+		const relevance = new Map(noteIds.map((id, index) => [id, index]));
 
 		// We need at least the note ID to be able to sort them below so if not
 		// present in field list, add it. Also remember it was auto-added so that
@@ -72,7 +75,7 @@ export default class SearchEngineUtils {
 		// (search engine returns the results in order of relevance).
 		const sortedNotes = [];
 		for (let i = 0; i < filteredNotes.length; i++) {
-			const idx = noteIds.indexOf(filteredNotes[i].id);
+			const idx = relevance.get(filteredNotes[i].id);
 			sortedNotes[idx] = filteredNotes[i];
 			if (idWasAutoAdded) delete sortedNotes[idx].id;
 			if (todoCompletedAutoAdded) delete sortedNotes[idx].todo_completed;
