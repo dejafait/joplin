@@ -1,5 +1,6 @@
 import { RefObject, useEffect, useMemo, useRef } from 'react';
 import shim from '@joplin/lib/shim';
+import { _ } from '@joplin/lib/locale';
 import Setting, { AppType } from '@joplin/lib/models/Setting';
 import { Platform } from 'react-native';
 import { SetUpResult } from '../types';
@@ -211,6 +212,7 @@ const useWebViewSetup = (props: Props): Result => {
 			const getSettings = (): RenderSettings => ({
 				...options,
 				codeTheme: theme.codeThemeCss,
+				copyCodeLabel: Platform.OS === 'android' && Setting.value('fork.copyCodeBlocks') ? _('Copy') : undefined,
 				// We .stringify the theme to avoid a JSON serialization error involving
 				// the color package.
 				theme: JSON.stringify({

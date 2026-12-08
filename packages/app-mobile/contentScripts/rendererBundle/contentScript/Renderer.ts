@@ -12,6 +12,7 @@ export interface RendererSetupOptions {
 	useTransferredFiles: boolean;
 	pluginOptions: PluginOptions;
 	fsDriver: RendererFsDriver;
+	copyCode?: (text: string)=> void;
 }
 
 export interface RenderSettings {
@@ -19,6 +20,7 @@ export interface RenderSettings {
 	highlightedKeywords: string[];
 	resources: ResourceInfos;
 	codeTheme: string;
+	copyCodeLabel?: string;
 	noteHash: string;
 	initialScrollPercent: number;
 	initialSourceLine?: number;
@@ -210,6 +212,17 @@ export default class Renderer {
 
 		if (contentContainer) {
 			contentContainer.innerHTML = html;
+			if (settings.copyCodeLabel && this.setupOptions_.copyCode) {
+				for (const code of Array.from(contentContainer.querySelectorAll('pre > code'))) {
+					const button = document.createElement('button');
+					button.type = 'button';
+					button.textContent = settings.copyCodeLabel;
+					button.addEventListener('click', event => {
+						if (event.isTrusted) this.setupOptions_.copyCode?.(code.textContent ?? '');
+					});
+					code.parentElement.before(button);
+				}
+			}
 		}
 
 		afterFullPageRender(this.setupOptions_, settings);
