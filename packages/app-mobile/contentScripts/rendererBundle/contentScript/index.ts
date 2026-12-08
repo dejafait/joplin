@@ -44,7 +44,7 @@ const initializeMessenger = (options: RendererWebViewOptions) => {
 	const renderer = new Renderer({
 		...options,
 		fsDriver: messenger.remoteApi.fsDriver,
-		copyCode: text => messenger.remoteApi.onPostMessage('copycode:' + text),
+		copyCode: text => messenger.remoteApi.onPostMessage(`copycode:${text}`),
 	});
 
 	messenger.setLocalInterface({
