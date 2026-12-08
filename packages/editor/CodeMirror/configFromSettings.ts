@@ -1,3 +1,4 @@
+import { mergeBulletBackward, normalizeQuickLinkTrigger } from './extensions/androidEditingShortcuts';
 import { EditorView, keymap } from '@codemirror/view';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
 import { EditorKeymap, EditorLanguageType, EditorSettings } from '../types';
@@ -84,6 +85,7 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 					return { closeBrackets: { brackets: openingBrackets } };
 				}),
 				...(settings.deleteResourceIdOnBackspace ? [keymap.of([
+					{ key: 'Backspace', run: mergeBulletBackward },
 					{ key: 'Backspace', run: deleteResourceIdBackward },
 				])] : []),
 				keymap.of(settings.autocompleteMarkup ? [
@@ -151,6 +153,7 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 		if (settings.shortenInternalIds || settings.directOpenLinks) {
 			extensions.push(androidLinkDecorations(settings.shortenInternalIds, settings.directOpenLinks, context));
 		}
+		if (settings.deleteResourceIdOnBackspace) extensions.push(normalizeQuickLinkTrigger);
 		if (settings.spaceAfterInternalLink) extensions.push(spaceAfterInternalLink);
 		if (settings.deleteWastebasketTaskLine) extensions.push(deleteWastebasketTaskLine);
 	}
