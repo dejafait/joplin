@@ -1,4 +1,6 @@
-import { EditorView, WidgetType } from '@codemirror/view';
+import { syntaxTree } from '@codemirror/language';
+import { Prec } from '@codemirror/state';
+import { EditorView, keymap, WidgetType } from '@codemirror/view';
 import makeReplaceExtension from './utils/makeInlineReplaceExtension';
 
 const prefix = '- [ ] ';
@@ -19,21 +21,43 @@ class WastebasketWidget extends WidgetType {
 			if (!marker.test(line.text)) return;
 			const from = line.to === doc.length && line.from > 0 ? line.from - 1 : line.from;
 			const to = Math.min(line.to + 1, doc.length);
-			view.dispatch({ changes: { from, to }, userEvent: 'delete.line' });
+			const anchor = line.number > 1 ? doc.line(line.number - 1).to : 0;
+			view.dispatch({ changes: { from, to }, selection: { anchor }, scrollIntoView: true, userEvent: 'delete.line' });
 		};
 		return button;
 	}
 }
 
-export default makeReplaceExtension({
-	getRevealStrategy: () => false,
-	createDecoration(node, state) {
-		if (node.name !== 'TaskMarker' || state.readOnly) return null;
-		return marker.test(state.doc.lineAt(node.from).text) ? new WastebasketWidget() : null;
-	},
-	getDecorationRange(node, state) {
-		const line = state.doc.lineAt(node.from);
-		const matched = marker.exec(line.text);
-		return matched ? [line.from + prefix.length, line.from + matched[0].length] : null;
-	},
-});
+export const deleteMarkerBackward = (view: EditorView) => {
+	const { state } = view;
+	const cursor = state.selection.main;
+	if (state.readOnly || !cursor.empty || state.selection.ranges.length !== 1) return false;
+	const line = state.doc.lineAt(cursor.head);
+	const matched = marker.exec(line.text);
+	if (!matched || cursor.head !== line.from + matched[0].length) return false;
+	const from = line.from + prefix.length;
+	if (syntaxTree(state).resolveInner(from - 2, 1).name !== 'TaskMarker') return false;
+	view.dispatch({
+		changes: { from, to: cursor.head },
+		selection: { anchor: from },
+		scrollIntoView: true,
+		userEvent: 'delete.backward',
+	});
+	return true;
+};
+
+export default [
+	Prec.highest(keymap.of([{ key: 'Backspace', run: deleteMarkerBackward }])),
+	makeReplaceExtension({
+		getRevealStrategy: () => false,
+		createDecoration(node, state) {
+			if (node.name !== 'TaskMarker' || state.readOnly) return null;
+			return marker.test(state.doc.lineAt(node.from).text) ? new WastebasketWidget() : null;
+		},
+		getDecorationRange(node, state) {
+			const line = state.doc.lineAt(node.from);
+			const matched = marker.exec(line.text);
+			return matched ? [line.from + prefix.length, line.from + matched[0].length] : null;
+		},
+	}),
+];

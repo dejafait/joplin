@@ -1,7 +1,7 @@
 import { EditorSelection, EditorState } from '@codemirror/state';
 import { history, undo } from '@codemirror/commands';
 import createTestEditor from '../../testing/createTestEditor';
-import deleteWastebasketTaskLine from './deleteWastebasketTaskLine';
+import deleteWastebasketTaskLine, { deleteMarkerBackward } from './deleteWastebasketTaskLine';
 
 describe('deleteWastebasketTaskLine', () => {
 	test('removes just the marked line and can undo the edit', async () => {
@@ -11,8 +11,19 @@ describe('deleteWastebasketTaskLine', () => {
 		expect(button).not.toBeNull();
 		button.click();
 		expect(editor.state.doc.toString()).toBe('before\n\n- [ ] keep\n');
+		expect(editor.state.selection.main.head).toBe(7);
 		expect(undo(editor)).toBe(true);
 		expect(editor.state.doc.toString()).toBe(doc);
+		editor.destroy();
+	});
+
+	test.each(['followed directly', ' followed by a space'])('Backspace removes just the marker: %s', async after => {
+		const prefix = '- [ ] ';
+		const target = `${prefix}🗑️`;
+		const editor = await createTestEditor(target + after, EditorSelection.cursor(target.length), ['TaskMarker'], [deleteWastebasketTaskLine]);
+		expect(deleteMarkerBackward(editor)).toBe(true);
+		expect(editor.state.doc.toString()).toBe(prefix + after);
+		expect(editor.state.selection.main.head).toBe(prefix.length);
 		editor.destroy();
 	});
 
