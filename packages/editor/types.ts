@@ -225,6 +225,7 @@ export interface EditorSettings {
 	shortenInternalIds?: boolean;
 	directOpenLinks?: boolean;
 	spaceAfterInternalLink?: boolean;
+	deleteWastebasketTaskLine?: boolean;
 	editorBacklinks?: readonly { id: string; title: string }[];
 	editorAudioResources?: readonly { id: string; size: number }[];
 	tableEditingEnabled: boolean;
