@@ -3,8 +3,8 @@
     "mobile": {
       "upstreamTag": "android-v3.7.12",
       "upstreamCommit": "dcfdc8f5c72fccfa515c917c1dd3ccbbe1fc5039",
-      "version": "3.7.12-rc3",
-      "featureBranch": "feature/mobile-notebook-note-counts",
+      "version": "3.7.12-rc8",
+      "featureBranch": "feature/mobile-editor-backlinks",
       "previewPackage": "net.cozic.joplin.fork.preview",
       "forkPackage": "net.cozic.joplin.fork"
     },
