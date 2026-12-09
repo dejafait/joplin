@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import createRootStyle from '../../utils/createRootStyle';
-import { AccessibilityInfo, View, StyleSheet, ScrollView } from 'react-native';
+import { AccessibilityInfo, View, StyleSheet, ScrollView, PanResponder, Platform, LayoutRectangle } from 'react-native';
 import { Divider, Text, TouchableRipple } from 'react-native-paper';
 import IconButton from '../IconButton';
 import { _ } from '@joplin/lib/locale';
@@ -25,6 +25,7 @@ import focusView from '../../utils/focusView';
 const toolbarButtonUtils = new ToolbarButtonUtils(CommandService.instance());
 
 interface EditorDialogProps {
+	dragToReorder: boolean;
 	themeId: number;
 	defaultToolbarButtonInfos: ToolbarItem[];
 	selectedCommandNames: string[];
@@ -129,6 +130,11 @@ interface EnabledItemRowProps {
 	onToggle: (commandName: string)=> void;
 	onMoveUp: (index: number)=> void;
 	onMoveDown: (index: number)=> void;
+	onLayout: (index: number, layout: LayoutRectangle)=> void;
+	onDrag: (index: number, delta: number, drop: boolean)=> void;
+	onCancelDrag: ()=> void;
+	dragOffset?: number;
+	showDragHandle: boolean;
 }
 
 // After a move re-render, focus the arrow that was pressed.
@@ -194,7 +200,7 @@ const useCheckboxFocusOnAdd = (
 };
 
 const EnabledItemRow: React.FC<EnabledItemRowProps> = ({
-	item, index, isFirst, isLast, styles, themeId, shouldFocus, onFocused, onToggle, onMoveUp, onMoveDown,
+	item, index, isFirst, isLast, styles, themeId, shouldFocus, onFocused, onToggle, onMoveUp, onMoveDown, onLayout, onDrag, onCancelDrag, dragOffset, showDragHandle,
 }) => {
 	const title = item.buttonInfo.title || item.buttonInfo.tooltip;
 
@@ -221,11 +227,27 @@ const EnabledItemRow: React.FC<EnabledItemRowProps> = ({
 		AccessibilityInfo.announceForAccessibility(_('%s moved down', title));
 	}, [onMoveDown, index, title]);
 
+	const dragResponder = useMemo(() => PanResponder.create({
+		onStartShouldSetPanResponder: () => true,
+		onPanResponderGrant: () => onDrag(index, 0, false),
+		onPanResponderMove: (_, gesture) => onDrag(index, gesture.dy, false),
+		onPanResponderRelease: (_, gesture) => onDrag(index, gesture.dy, true),
+		onPanResponderTerminate: onCancelDrag,
+		onPanResponderTerminationRequest: () => false,
+	}), [index, onDrag, onCancelDrag]);
+
 	useArrowFocusAfterMove(upArrowRef, downArrowRef, pendingArrowFocusRef, index, isFirst, isLast);
 	useCheckboxFocusOnAdd(shouldFocus, onFocused, checkboxRef);
 
 	return (
-		<View style={styles.enabledListItem}>
+		<View
+			onLayout={event => onLayout(index, event.nativeEvent.layout)}
+			style={[styles.enabledListItem, dragOffset === undefined ? null : {
+				zIndex: 1,
+				transform: [{ translateY: dragOffset }],
+				backgroundColor: themeStyle(themeId).backgroundColor,
+			}]}
+		>
 			<TouchableRipple
 				ref={checkboxRef}
 				accessibilityRole='checkbox'
@@ -240,7 +262,13 @@ const EnabledItemRow: React.FC<EnabledItemRowProps> = ({
 					<Text style={styles.labelText}>{title}</Text>
 				</>
 			</TouchableRipple>
-			<View style={styles.arrowButtonsContainer}>
+			{showDragHandle && <View {...dragResponder.panHandlers} style={{ paddingHorizontal: 8 }} accessible accessibilityRole='adjustable' accessibilityLabel={_('Reorder %s', title)} accessibilityActions={[{ name: 'increment', label: _('Move %s down', title) }, { name: 'decrement', label: _('Move %s up', title) }]} onAccessibilityAction={event => {
+				if (event.nativeEvent.actionName === 'increment' && !isLast) handleMoveDown();
+				if (event.nativeEvent.actionName === 'decrement' && !isFirst) handleMoveUp();
+			}}>
+				<Icon name='material drag' style={[styles.icon, { fontSize: themeStyle(themeId).fontSizeLarge * 2 }]} accessibilityLabel={null}/>
+			</View>}
+			{!showDragHandle && <View style={styles.arrowButtonsContainer}>
 				<IconButton
 					pressableRef={upArrowRef}
 					iconName='material arrow-up'
@@ -259,7 +287,7 @@ const EnabledItemRow: React.FC<EnabledItemRowProps> = ({
 					description={_('Move %s down', title)}
 					themeId={themeId}
 				/>
-			</View>
+			</View>}
 		</View>
 	);
 };
@@ -308,12 +336,19 @@ const ToolbarEditorScreen: React.FC<EditorDialogProps> = props => {
 
 	const [pendingFocusCommand, setPendingFocusCommand] = useState<string|null>(null);
 	const isReinitializingRef = useRef(false);
+	const rowLayouts = useRef<LayoutRectangle[]>([]);
+	const [drag, setDrag] = useState<{ index: number; delta: number } | null>(null);
+	const onRowLayout = useCallback((index: number, layout: LayoutRectangle) => {
+		rowLayouts.current[index] = layout;
+	}, []);
+	const cancelDrag = useCallback(() => setDrag(null), []);
 
 	const {
 		enabledItems,
 		disabledItems,
 		handleMoveUp,
 		handleMoveDown,
+		handleMove,
 		handleToggle: doToggle,
 		reinitialize: baseReinitialize,
 	} = useToolbarEditorState({
@@ -321,6 +356,22 @@ const ToolbarEditorScreen: React.FC<EditorDialogProps> = props => {
 		allCommandNames: props.allCommandNames,
 		allButtonInfos,
 	});
+
+	const onDrag = useCallback((index: number, delta: number, drop: boolean) => {
+		if (!drop) {
+			setDrag({ index, delta });
+			return;
+		}
+		setDrag(null);
+		const row = rowLayouts.current[index];
+		if (!row) return;
+		const center = row.y + row.height / 2 + delta;
+		const target = enabledItems.findIndex((_item, rowIndex) => {
+			const layout = rowLayouts.current[rowIndex];
+			return layout && center < layout.y + layout.height;
+		});
+		handleMove(index, target === -1 ? enabledItems.length - 1 : target);
+	}, [enabledItems, handleMove]);
 
 	useSaveToolbarButtons(enabledItems, isReinitializingRef);
 
@@ -386,7 +437,7 @@ const ToolbarEditorScreen: React.FC<EditorDialogProps> = props => {
 			<View>
 				<Text variant='bodyMedium'>{_('Check elements to display in the toolbar')}</Text>
 			</View>
-			<ScrollView style={styles.listContainer}>
+			<ScrollView style={styles.listContainer} scrollEnabled={!drag}>
 				{enabledItems.map((item, index) => (
 					<EnabledItemRow
 						key={`enabled-${item.commandName}`}
@@ -401,6 +452,11 @@ const ToolbarEditorScreen: React.FC<EditorDialogProps> = props => {
 						onToggle={handleToggle}
 						onMoveUp={handleMoveUp}
 						onMoveDown={handleMoveDown}
+						onLayout={onRowLayout}
+						onDrag={onDrag}
+						onCancelDrag={cancelDrag}
+						dragOffset={drag?.index === index ? drag.delta : undefined}
+						showDragHandle={Platform.OS === 'android' && props.dragToReorder}
 					/>
 				))}
 
@@ -436,6 +492,7 @@ export default connect((state: AppState) => {
 
 	return {
 		themeId: state.settings.theme,
+		dragToReorder: !!state.settings['fork.dragToolbarButtons'],
 		selectedCommandNames,
 		allCommandNames,
 		hasCustomizedLayout: state.settings['editor.toolbarButtons'].length > 0,
