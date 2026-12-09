@@ -2,7 +2,7 @@ import * as React from 'react';
 import { _ } from '@joplin/lib/locale';
 import CommandService from '@joplin/lib/services/CommandService';
 import FloatingActionButton from '../../buttons/FloatingActionButton';
-import { AccessibilityActionEvent, AccessibilityActionInfo } from 'react-native';
+import { AccessibilityActionEvent, AccessibilityActionInfo, Platform } from 'react-native';
 import { AttachFileAction } from '../Note/commands/attachFile';
 import { useCallback, useMemo } from 'react';
 import Logger from '@joplin/utils/Logger';
@@ -19,7 +19,8 @@ interface Props {
 
 const makeNewNote = (isTodo: boolean, action?: AttachFileAction, body = '') => {
 	logger.debug(`New ${isTodo ? 'to-do' : 'note'} with action`, action);
-	return CommandService.instance().execute('newNote', body, isTodo, { attachFileAction: action });
+	const initialBody = Platform.OS === 'android' && action === AttachFileAction.RecordAudio ? '- [ ] ' : body;
+	return CommandService.instance().execute('newNote', initialBody, isTodo, { attachFileAction: action });
 };
 
 const NewNoteButton: React.FC<Props> = () => {
