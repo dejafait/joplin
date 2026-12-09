@@ -1675,6 +1675,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 	public folderPickerOptions() {
 		const options = {
 			visible: !this.state.readOnly,
+			startAtFirstFolder: Platform.OS === 'android',
 			disabled: false,
 			selectedFolderId: this.state.folder ? this.state.folder.id : null,
 			onValueChange: this.folderPickerOptions_valueChanged,

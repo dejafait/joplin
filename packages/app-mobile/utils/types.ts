@@ -8,6 +8,7 @@ export interface Route {
 	routeName: string;
 	folderId?: string;
 	tagId?: string;
+	smartFilterId?: string;
 	noteId?: string;
 	isDeleted?: boolean;
 }

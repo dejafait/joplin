@@ -33,7 +33,7 @@ const useResults = (props: Props) => {
 		try {
 			if (query && !props.paused) {
 				if (ftsEnabled) {
-					const r = await SearchEngineUtils.notesForQuery(query, true, { appendWildCards: true });
+					const r = await SearchEngineUtils.notesForQuery(query, true, { appendWildCards: true, isCancelled: () => event.cancelled });
 					notes = r.notes;
 				} else {
 					const p = query.split(' ');

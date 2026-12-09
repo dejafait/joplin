@@ -21,6 +21,18 @@ const makeDeletedRouteWithEmptyHistory = () => {
 };
 
 describe('appReducer', () => {
+	test('restores the selected notebook instead of the stale All Notes route', () => {
+		let state = appReducer(appDefaultState, { ...DEFAULT_ROUTE, clearHistory: true });
+		state = appReducer(state, { type: 'FOLDER_SELECT', id: 'current-folder' });
+		state = appReducer(state, { type: 'NAV_GO', routeName: 'Note', noteId: 'sample' });
+		state = appReducer(state, { type: 'NAV_BACK' });
+
+		expect(state.route.routeName).toBe('Notes');
+		expect(state.notesParentType).toBe('Folder');
+		expect(state.selectedFolderId).toBe('current-folder');
+		expect(state.route.smartFilterId).toBeUndefined();
+	});
+
 	test('historyCanGoBack is true after navigating from Notes to Settings', () => {
 		let state = clearHistory();
 		state = appReducer(state, notesRoute);
