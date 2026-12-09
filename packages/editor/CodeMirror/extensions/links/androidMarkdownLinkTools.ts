@@ -26,8 +26,10 @@ export const androidLinkDecorations = (shortenIds: boolean, directOpen: boolean,
 		const tree = syntaxTree(view.state);
 		for (const { from, to } of view.visibleRanges) {
 			tree.iterate({ from, to, enter: node => {
-				if (node.name !== 'Link' && node.name !== 'Autolink') return;
-				const urlNode = node.node.getChild('URL');
+				const linked = node.name === 'Link' || node.name === 'Autolink';
+				const bare = node.name === 'URL' && !['Link', 'Autolink', 'Image', 'LinkReference'].includes(node.node.parent?.name ?? '');
+				if (!linked && !bare) return;
+				const urlNode = bare ? node.node : node.node.getChild('URL');
 				if (!urlNode) return;
 				const url = view.state.sliceDoc(urlNode.from, urlNode.to);
 				if (directOpen && (internalUrl.test(url) || /^(https?:|mailto:)/i.test(url))) {
