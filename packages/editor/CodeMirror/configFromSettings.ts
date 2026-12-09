@@ -20,6 +20,7 @@ import { RenderedContentContext } from './extensions/rendering/types';
 import highlightActiveLineExtension from './extensions/highlightActiveLineExtension';
 import renderBlockImages from './extensions/rendering/renderBlockImages';
 import renderTableOfContents from './extensions/rendering/renderTableOfContents';
+import renderEditorBacklinks from './extensions/rendering/renderEditorBacklinks';
 import renderEditorAudio from './extensions/rendering/renderEditorAudio';
 
 const closingFencedBlock = StateField.define<boolean>({
@@ -124,6 +125,10 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 
 	if (settings.editorAudioResources?.length && settings.language === EditorLanguageType.Markdown) {
 		extensions.push(renderEditorAudio(settings.editorAudioResources, context));
+	}
+
+	if (settings.editorBacklinks?.length && settings.language === EditorLanguageType.Markdown) {
+		extensions.push(renderEditorBacklinks(settings.editorBacklinks, context));
 	}
 
 	if (settings.renderTableOfContents && settings.language === EditorLanguageType.Markdown) {
