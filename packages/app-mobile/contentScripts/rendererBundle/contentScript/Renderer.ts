@@ -21,6 +21,7 @@ export interface RenderSettings {
 	codeTheme: string;
 	noteHash: string;
 	initialScrollPercent: number;
+	initialSourceLine?: number;
 	// If [null], plugin assets are not added to the document
 	pluginAssetContainerSelector: string|null;
 	removeUnusedPluginAssets: boolean;

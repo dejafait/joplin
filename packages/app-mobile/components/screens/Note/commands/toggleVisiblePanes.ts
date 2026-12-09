@@ -1,6 +1,5 @@
 import { CommandContext, CommandDeclaration, CommandRuntime } from '@joplin/lib/services/CommandService';
 import { CommandRuntimeProps } from '../types';
-import Setting from '@joplin/lib/models/Setting';
 import { AccessibilityInfo } from 'react-native';
 import { _ } from '@joplin/lib/locale';
 
@@ -13,13 +12,11 @@ export const declaration: CommandDeclaration = {
 export const runtime = (props: CommandRuntimeProps): CommandRuntime => {
 	return {
 		execute: async (_context: CommandContext) => {
-			const panes = Setting.value('noteVisiblePanes') || ['viewer'];
+			const newMode = props.getMode() === 'edit' ? 'view' : 'edit';
 			props.dispatch({
 				type: 'NOTE_VISIBLE_PANES_SET',
-				panes: panes.includes('editor') ? ['viewer'] : ['editor'],
+				panes: newMode === 'edit' ? ['editor'] : ['viewer'],
 			});
-			const currentMode = props.getMode();
-			const newMode = currentMode === 'edit' ? 'view' : 'edit';
 			props.setMode(newMode);
 
 			AccessibilityInfo.announceForAccessibility(newMode === 'view' ? _('Viewing') : _('Editing'));

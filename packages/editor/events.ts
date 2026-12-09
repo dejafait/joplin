@@ -43,6 +43,7 @@ export interface SelectionFormattingChangeEvent {
 }
 
 export interface EditorScrolledEvent {
+	sourceLine?: number;
 	kind: EditorEventType.Scroll;
 
 	// A fraction from 0 to 1, where 1 corresponds to the end of the document

@@ -117,6 +117,8 @@ const MarkdownEditor: React.FC<EditorProps> = props => {
 
 	const editorWebViewSetup = useWebViewSetup({
 		initialSelection: props.initialSelection,
+		initialScroll: props.initialScroll,
+		initialSourceLine: props.initialSourceLine,
 		noteHash: props.noteHash,
 		globalSearch: props.globalSearch,
 		onEditorEvent: props.onEditorEvent,
