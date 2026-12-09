@@ -1928,9 +1928,8 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 			borderColor: theme.color,
 			borderRadius: 4,
 			borderWidth: 1,
-			marginLeft: 3,
-			paddingHorizontal: 5,
-			minWidth: theme.icon.fontSize + 4,
+			marginLeft: 6,
+			width: theme.icon.fontSize + 4,
 			minHeight: theme.icon.fontSize + 4,
 			marginVertical: 2,
 			justifyContent: 'center' as const,
@@ -1995,7 +1994,7 @@ class NoteScreenComponent extends BaseScreenComponent<ComponentProps, State> imp
 				</>}
 				{ titleToggleButton }
 				{Platform.OS === 'android' && this.props.showBubbleUp && !this.state.readOnly && !this.state.reloadInProgress && note.id && (
-					<NoteBubbleUpButton noteId={note.id} themeId={this.props.themeId} dispatch={this.props.dispatch} />
+					<NoteBubbleUpButton inTitle noteId={note.id} themeId={this.props.themeId} dispatch={this.props.dispatch} />
 				)}
 			</View>
 		);
