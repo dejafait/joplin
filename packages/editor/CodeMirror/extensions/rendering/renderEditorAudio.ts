@@ -160,11 +160,12 @@ const renderEditorAudio = (resourceInfo: readonly { id: string; size: number }[]
 				if (node.name !== 'Link' && node.name !== 'Image') return;
 				const link = /^!?\[([^\]]*)\]\(:\/([a-f0-9]{32})(?:\s+"[^"]*")?\)$/i.exec(state.sliceDoc(node.from, node.to));
 				if (!link || !resources.has(link[2])) return;
-				const position = state.doc.lineAt(node.to).to;
+				// A block before the source line cannot split its wrapped text.
+				const position = state.doc.lineAt(node.from).from;
 				widgets.push(Decoration.widget({
 					widget: new AudioWidget(link[2], link[1] || link[2], resources.get(link[2]), context),
 					block: true,
-					side: 1,
+					side: -1,
 				}).range(position));
 			},
 		});
