@@ -22,6 +22,7 @@ import renderBlockImages from './extensions/rendering/renderBlockImages';
 import renderTableOfContents from './extensions/rendering/renderTableOfContents';
 import renderEditorBacklinks from './extensions/rendering/renderEditorBacklinks';
 import renderEditorAudio from './extensions/rendering/renderEditorAudio';
+import deleteWastebasketTaskLine from './extensions/rendering/deleteWastebasketTaskLine';
 import { androidLinkDecorations, spaceAfterInternalLink } from './extensions/links/androidMarkdownLinkTools';
 
 const deleteResourceIdBackward = (view: EditorView) => {
@@ -151,6 +152,7 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 			extensions.push(androidLinkDecorations(settings.shortenInternalIds, settings.directOpenLinks, context));
 		}
 		if (settings.spaceAfterInternalLink) extensions.push(spaceAfterInternalLink);
+		if (settings.deleteWastebasketTaskLine) extensions.push(deleteWastebasketTaskLine);
 	}
 
 	if (settings.renderTableOfContents && settings.language === EditorLanguageType.Markdown) {
