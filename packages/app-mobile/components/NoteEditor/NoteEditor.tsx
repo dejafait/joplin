@@ -54,6 +54,7 @@ interface Props {
 	themeId: number;
 	initialText: string;
 	initialScroll: number;
+	initialSourceLine?: number;
 	mode: EditorType;
 	markupLanguage: MarkupLanguage;
 	noteId: string;
@@ -524,6 +525,7 @@ function NoteEditor(props: Props) {
 					initialText={props.initialText}
 					initialSelection={props.initialSelection}
 					initialScroll={props.initialScroll}
+					initialSourceLine={props.initialSourceLine}
 					editorSettings={editorSettings}
 					globalSearch={props.globalSearch}
 					onEditorEvent={onEditorEvent}

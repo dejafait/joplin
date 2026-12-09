@@ -38,7 +38,7 @@ describe('NewNoteButton', () => {
 	test('should be possible to create a note using accessibility actions', async () => {
 		const wrapper = render(<WrappedNewNoteButton/>);
 
-		const toggleButton = screen.getByRole('button', { name: 'Add new' });
+		const toggleButton = screen.getByRole('button', { name: 'More creation options' });
 		expect(toggleButton).toBeVisible();
 
 		const actions: AccessibilityActionInfo[] = toggleButton.props.accessibilityActions;

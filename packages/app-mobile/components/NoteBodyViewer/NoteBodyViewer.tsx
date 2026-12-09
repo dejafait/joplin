@@ -9,6 +9,8 @@ import useOnResourceLongPress from './hooks/useOnResourceLongPress';
 import useRerenderHandler, { ResourceInfo } from './hooks/useRerenderHandler';
 import useSource from './hooks/useSource';
 import { PluginStates } from '@joplin/lib/services/plugins/reducer';
+import { ContentScriptType } from '@joplin/lib/services/plugins/api/types';
+import getPluginNamespacedSettingKey from '@joplin/lib/services/plugins/utils/getPluginNamespacedSettingKey';
 import { MarkupLanguage } from '@joplin/renderer';
 import shim from '@joplin/lib/shim';
 import CommandService from '@joplin/lib/services/CommandService';
@@ -19,27 +21,25 @@ import { OnScrollCallback } from '../../contentScripts/rendererBundle/types';
 import Logger from '@joplin/utils/Logger';
 import { _ } from '@joplin/lib/locale';
 import useEditorBacklinks from '../../utils/hooks/useEditorBacklinks';
-import { ContentScriptType } from '@joplin/lib/services/plugins/api/types';
-import getPluginNamespacedSettingKey from '@joplin/lib/services/plugins/utils/getPluginNamespacedSettingKey';
-
-const automaticBacklinksPluginId = 'joplin.plugin.ambrt.backlinksToNote';
-const automaticBacklinksSetting = getPluginNamespacedSettingKey(automaticBacklinksPluginId, 'myBacklinksCustomSettingAutoMarkdown');
 
 const perfLogger = Logger.create('NoteBodyViewer-perf');
+const automaticBacklinksPluginId = 'joplin.plugin.ambrt.backlinksToNote';
+const automaticBacklinksSetting = getPluginNamespacedSettingKey(automaticBacklinksPluginId, 'myBacklinksCustomSettingAutoMarkdown');
 
 interface Props {
 	themeId: number;
 	style: ViewStyle;
 	fontSize: number;
-	noteBody: string;
 	noteId?: string;
 	showBacklinks: boolean;
 	pluginShowsBacklinks: boolean;
+	noteBody: string;
 	noteMarkupLanguage: MarkupLanguage;
 	highlightedKeywords: string[];
 	noteResources: Record<string, ResourceInfo>;
 	paddingBottom: number;
 	initialScrollPercent: number|null;
+	initialSourceLine?: number;
 	noteHash: string;
 	onCheckboxChange?: HandleMessageCallback;
 	onRequestEditResource?: HandleMessageCallback;
@@ -60,7 +60,6 @@ const onJoplinLinkClick = async (message: string) => {
 
 function NoteBodyViewer(props: Props) {
 	const webviewRef = useRef<WebViewControl>(null);
-
 	// The plugin already provides a viewer section, even when the note body is empty.
 	const showEmptyNoteBacklinks = Platform.OS === 'android' && props.showBacklinks && !props.pluginShowsBacklinks && !props.noteBody?.trim()
 		&& props.noteMarkupLanguage === MarkupLanguage.Markdown;
@@ -107,6 +106,7 @@ function NoteBodyViewer(props: Props) {
 		noteResources: props.noteResources,
 		noteHash: props.noteHash,
 		initialScrollPercent: props.initialScrollPercent,
+		initialSourceLine: props.initialSourceLine,
 
 		paddingBottom: props.paddingBottom,
 		showNoteLinkIcon: props.showNoteLinkIcon,
@@ -144,11 +144,11 @@ function NoteBodyViewer(props: Props) {
 }
 
 export default connect((state: AppState) => ({
-	showBacklinks: state.settings['fork.showEditorBacklinks'],
-	pluginShowsBacklinks: state.settings[automaticBacklinksSetting] === true
-		&& !!state.pluginService.plugins[automaticBacklinksPluginId]?.contentScripts[ContentScriptType.MarkdownItPlugin]?.length,
 	themeId: state.settings.theme,
 	fontSize: state.settings['style.viewer.fontSize'],
 	pluginStates: state.pluginService.plugins,
+	pluginShowsBacklinks: state.settings[automaticBacklinksSetting] === true
+		&& !!state.pluginService.plugins[automaticBacklinksPluginId]?.contentScripts[ContentScriptType.MarkdownItPlugin]?.length,
 	showNoteLinkIcon: state.settings['notes.showNoteLinkIcon'],
+	showBacklinks: state.settings['fork.showEditorBacklinks'],
 }))(NoteBodyViewer);
