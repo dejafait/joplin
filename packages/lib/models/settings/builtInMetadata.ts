@@ -214,6 +214,15 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Show Bubble up in the note list'),
 		},
+		'fork.startAtFirstLineEnd': {
+			value: true,
+			type: SettingItemType.Bool,
+			public: true,
+			section: 'fork',
+			appTypes: [AppType.Mobile],
+			show: () => shim.mobilePlatform() === 'android',
+			label: () => _('Start editing existing notes at the end of the first line'),
+		},
 		'fork.markEmptyNotes': {
 			value: true,
 			type: SettingItemType.Bool,
