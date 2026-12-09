@@ -47,7 +47,16 @@ export const deleteMarkerBackward = (view: EditorView) => {
 };
 
 export default [
-	Prec.highest(keymap.of([{ key: 'Backspace', run: deleteMarkerBackward }])),
+	Prec.highest([
+		EditorView.domEventHandlers({
+			beforeinput: (event, view) => {
+				// Android IMEs can delete through beforeinput without a Backspace keydown.
+				if (event.inputType !== 'deleteContentBackward' || !event.cancelable || event.isComposing) return false;
+				return deleteMarkerBackward(view);
+			},
+		}),
+		keymap.of([{ key: 'Backspace', run: deleteMarkerBackward }]),
+	]),
 	makeReplaceExtension({
 		getRevealStrategy: () => false,
 		createDecoration(node, state) {

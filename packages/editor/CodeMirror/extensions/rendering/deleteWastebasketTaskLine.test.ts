@@ -27,6 +27,21 @@ describe('deleteWastebasketTaskLine', () => {
 		editor.destroy();
 	});
 
+	test('handles IME beforeinput without a Backspace keydown', async () => {
+		const prefix = '- [ ] ';
+		const doc = `${prefix}🗑️word`;
+		const editor = await createTestEditor(doc, EditorSelection.cursor(doc.indexOf('word')), ['TaskMarker'], [deleteWastebasketTaskLine]);
+		try {
+			const event = new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true, cancelable: true });
+			editor.contentDOM.dispatchEvent(event);
+			expect(event.defaultPrevented).toBe(true);
+			expect(editor.state.doc.toString()).toBe(prefix + 'word');
+			expect(editor.state.selection.main.head).toBe(prefix.length);
+		} finally {
+			editor.destroy();
+		}
+	});
+
 	test.each([
 		['- [x] 🗑️ completed', []],
 		['~~~\n- [ ] 🗑️ example\n~~~', []],
