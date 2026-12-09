@@ -1,7 +1,4 @@
 import { useCallback } from 'react';
-import { Platform } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
-import Setting from '@joplin/lib/models/Setting';
 import shared from '@joplin/lib/components/shared/note-screen-shared';
 import Logger from '@joplin/utils/Logger';
 
@@ -33,11 +30,6 @@ export default function useOnMessage(
 	} = callbacks;
 
 	return useCallback((msg: string) => {
-		if (msg.startsWith('copycode:')) {
-			// Do not include note content copied by the user in debug logs.
-			if (Platform.OS === 'android' && Setting.value('fork.copyCodeBlocks')) Clipboard.setString(msg.slice('copycode:'.length));
-			return;
-		}
 		const isScrollMessage = msg.startsWith('onscroll:');
 
 		// Scroll messages are very frequent so we avoid logging them, even

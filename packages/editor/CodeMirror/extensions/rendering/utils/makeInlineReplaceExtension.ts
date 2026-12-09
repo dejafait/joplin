@@ -174,7 +174,7 @@ export const makeInlineReplaceExtension = (extensionSpec: ReplacementExtension) 
 			this.mouseSelectionBefore_ = null;
 		}
 
-		if (update.docChanged || update.viewportChanged || update.selectionSet || forceUpdate) {
+		if (update.docChanged || update.viewportChanged || update.selectionSet || forceUpdate || syntaxTree(update.state) !== syntaxTree(update.startState)) {
 			this.updateDecorations(update.state, update.view.visibleRanges);
 		}
 	}

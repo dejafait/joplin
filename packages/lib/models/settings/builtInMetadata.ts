@@ -349,15 +349,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			show: () => shim.mobilePlatform() === 'android',
 			label: () => _('Show a quick new note button'),
 		},
-		'fork.copyCodeBlocks': {
-			value: false,
-			type: SettingItemType.Bool,
-			public: true,
-			section: 'fork',
-			appTypes: [AppType.Mobile],
-			show: () => shim.mobilePlatform() === 'android',
-			label: () => _('Copy code blocks in the note viewer'),
-		},
 		'fork.showVersion': {
 			value: false,
 			type: SettingItemType.Bool,

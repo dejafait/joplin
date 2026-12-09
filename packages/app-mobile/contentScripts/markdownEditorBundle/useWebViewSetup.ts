@@ -92,42 +92,28 @@ const useWebViewSetup = ({
 					});
 				}
 
-				let scrollAllowed = false;
-				let scrollAllowedTimeout;
-				let touchAnchor;
-
-				cm.editor.contentDOM.addEventListener('pointerdown', event => {
-					touchAnchor = { top: cm.editor.scrollDOM.scrollTop, y: event.clientY, time: Date.now() };
+				let tap;
+				let previousHeight = window.innerHeight;
+				cm.editor.contentDOM.addEventListener('pointerdown', () => {
+					tap = { top: cm.editor.scrollDOM.scrollTop, time: Date.now() };
 				}, true);
 
-				window.onclick = () => {
-					scrollAllowed = true;
-
-					// Allow scrolling into view for a brief period after clicking / tapping the editor, which is what triggers opening
-					// the on-screen keyboard. A 1 second delay is needed to give time for the onresize event to trigger, then disallow
-					// the scroll so that other actions which trigger resize events will not cause unwanted scrolling. A small caveat is
-					// that dismissing the keyboard within 1 second of tapping may still cause a scroll, but this is acceptable given a
-					// user would be unable to scroll away much from the cursor position in just 1 second.
-					clearTimeout(scrollAllowedTimeout);
-					scrollAllowedTimeout = setTimeout(() => {
-						scrollAllowed = false;
-					}, 1000);
-				};
-
 				window.onresize = () => {
-					if (!scrollAllowed) return;
-					// Do not reset scrollAllowed here, let scrollAllowedTimeout do it, because multiple resize events fire on keyboard open,
-					// so scroll should not be suppressed after the first one
+					const height = window.innerHeight;
+					const shrinking = height < previousHeight;
+					previousHeight = height;
+					if (!shrinking || !tap || Date.now() - tap.time >= 1000) return;
 					const view = cm.editor;
-					if (touchAnchor && Date.now() - touchAnchor.time < 1000
-						&& touchAnchor.y + view.defaultLineHeight <= window.innerHeight) {
-						view.scrollDOM.scrollTop = touchAnchor.top;
-						return;
-					}
 					const caret = view.coordsAtPos(view.state.selection.main.head);
+					if (!caret) return;
 					const viewport = view.scrollDOM.getBoundingClientRect();
-					if (caret && caret.top >= Math.max(0, viewport.top) && caret.bottom <= Math.min(window.innerHeight, viewport.bottom)) return;
-					cm.execCommand('scrollSelectionIntoView');
+					const top = Math.max(0, viewport.top);
+					const bottom = Math.min(height, viewport.bottom);
+					const context = Math.min(view.defaultLineHeight, Math.max(0, (bottom - top - (caret.bottom - caret.top)) / 2));
+					const baselineShift = view.scrollDOM.scrollTop - tap.top;
+					const low = caret.bottom + baselineShift - (bottom - context);
+					const high = caret.top + baselineShift - (top + context);
+					if (low <= high) view.scrollDOM.scrollTop = tap.top + Math.min(Math.max(0, low), high);
 				};
 			} else if (parentClassName) {
 				console.log('No parent element found with class name ', parentClassName);
